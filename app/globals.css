@@ -1,0 +1,430 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --magic-bg: #09090b;
+  --magic-surface: #111116;
+  --magic-border: rgba(255, 255, 255, 0.09);
+  --magic-accent-amber: #ffaa40;
+  --magic-accent-rose: #fe8fb5;
+  --magic-accent-violet: #9c40ff;
+}
+
+body {
+  font-family:
+    "Pretendard",
+    "Inter",
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background-color: var(--magic-bg);
+  color: #fafafa;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(156, 64, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 15%, rgba(254, 143, 181, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* =========================================================
+   Magic UI Primitives & Keyframes
+   ========================================================= */
+
+@keyframes magic-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.magic-animated-gradient {
+  animation: magic-gradient 6s linear infinite;
+}
+
+@keyframes magic-shiny {
+  0%,
+  90%,
+  100% {
+    background-position: calc(-100% - 120px) 0;
+  }
+  30%,
+  60% {
+    background-position: calc(100% + 120px) 0;
+  }
+}
+
+.magic-shiny-text {
+  background-image: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.55) 35%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.55) 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: magic-shiny 5.5s ease-in-out infinite;
+}
+
+@keyframes magic-blur-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px);
+  }
+}
+
+.magic-blur-fade {
+  animation: magic-blur-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* BorderBeam */
+@keyframes magic-border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.magic-border-beam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--border-width, 1.5px) solid transparent;
+  -webkit-mask:
+    linear-gradient(transparent, transparent),
+    linear-gradient(#fff, #fff);
+  -webkit-mask-clip: padding-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: intersect;
+}
+
+.magic-border-beam::after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  width: var(--size, 180px);
+  background: linear-gradient(
+    to left,
+    var(--color-from, #ffaa40),
+    var(--color-to, #9c40ff),
+    transparent
+  );
+  offset-anchor: 90% 50%;
+  offset-path: rect(0 auto auto 0 round var(--size, 180px));
+  animation: magic-border-beam var(--duration, 10s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ShineBorder */
+@keyframes magic-shine-pulse {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+.magic-shine-border {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--shine-border-width, 1px);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: magic-shine-pulse var(--shine-duration, 12s) infinite linear;
+}
+
+/* ShimmerButton */
+@keyframes magic-shimmer-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.magic-shimmer-btn .magic-shimmer-spark {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 290deg,
+    var(--shimmer-color, #fe8fb5) 330deg,
+    #ffffff 350deg,
+    transparent 360deg
+  );
+  animation: magic-shimmer-spin 3.8s linear infinite;
+}
+
+.magic-shimmer-btn .magic-shimmer-backdrop {
+  pointer-events: none;
+  position: absolute;
+  inset: 1.5px;
+  border-radius: calc(0.75rem - 1.5px);
+  background: var(--shimmer-bg, rgba(12, 12, 16, 0.96));
+  transition: background-color 200ms ease;
+}
+
+.magic-shimmer-btn:hover .magic-shimmer-backdrop {
+  background: rgba(24, 24, 32, 0.95);
+}
+
+/* =========================================================
+   App Buttons & Utilities (Magic UI Dark Minimal System)
+   ========================================================= */
+
+.ny-app {
+  position: relative;
+  background-color: #09090b;
+}
+
+.ny-primary,
+.ny-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 160ms ease;
+}
+
+.ny-primary {
+  background: #fafafa;
+  color: #09090b;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 28px -8px rgba(254, 143, 181, 0.3);
+}
+
+.ny-primary:hover {
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 10px 32px -6px rgba(156, 64, 255, 0.36);
+}
+
+.ny-secondary {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4e4e7;
+}
+
+.ny-secondary:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.ny-app button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ny-app :focus-visible {
+  outline: 2px solid rgba(254, 143, 181, 0.8);
+  outline-offset: 3px;
+}
+
+/* Chat bubble & typing animations */
+@keyframes ny-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ny-bubble-enter {
+  animation: ny-bubble-in 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ny-dot-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.ny-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ny-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fe8fb5;
+  animation: ny-dot-bounce 1.2s ease-in-out infinite;
+}
+
+.ny-typing-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.ny-typing-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes subtle-breathe {
+  0%,
+  100% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.018) translateY(-3px);
+  }
+}
+
+.animate-subtle-breathe {
+  animation: subtle-breathe 7.5s ease-in-out infinite;
+}
+
+/* Legacy studio classes kept for compatibility */
+.studio-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+  background: #111116;
+  color: #e4e4e7;
+}
+.studio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.04);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.studio-button:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.studio-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.studio-field {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #09090b;
+  color: #e4e4e7;
+  font-size: 14px;
+}
+.expression-portrait {
+  animation: expression-enter 200ms ease-out;
+}
+.expression-crossfade {
+  transition: opacity 200ms ease-out;
+}
+@keyframes expression-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.studio-sheet {
+  margin: auto auto 0 auto;
+  max-height: 88dvh;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 20px 20px 0 0;
+}
+@media (min-width: 640px) {
+  .studio-sheet {
+    margin: auto;
+    max-height: 88vh;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-animated-gradient,
+  .magic-shiny-text,
+  .magic-blur-fade,
+  .magic-border-beam::after,
+  .magic-shine-border,
+  .magic-shimmer-btn .magic-shimmer-spark,
+  .ny-bubble-enter,
+  .ny-typing-dots span,
+  .expression-portrait,
+  .expression-crossfade,
+  .animate-subtle-breathe,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+    transition: none !important;
+  }
+}

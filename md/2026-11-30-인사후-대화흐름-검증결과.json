@@ -1,0 +1,274 @@
+[
+  {
+    "episode": 1,
+    "user": "안녕하세요",
+    "reply": "안녕하세요. 방금 인사를 건네시니 새삼 내일이 정말 맞선 날이라는 실감이 나네요.\n\n집에 얼음이 떨어져서 편의점 다녀오는 길인데, 날씨가 생각보다 꽤 쌀쌀하네요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [],
+      "sourceFacts": [],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "맞선?",
+    "reply": "네, 부모님 주선으로 잡힌 그 맞선이요.\n\n생각보다 저를 너무 진지하게 안 보시는 건가 싶기도 하고요. 혹시 이런 자리가 원래 좀 어색하신 편인가요?",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?"
+      ],
+      "sourceFacts": [
+        "맞선?"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "어떤 조건이요?",
+    "reply": "조건이라는 게 조금 갑작스러우셨죠.\n\n서로 집안 어른들 성화에 못 이겨 나온 거라면, 대충 몇 번 만난 척하다가 자연스럽게 없던 일로 만드는 그런 조건이에요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "아 .. 그럼 그렇게 하죠",
+    "reply": "생각보다 훨씬 시원하게 동의해 주시네요. 그럼 저희 쪽에서 먼저 대충 맞춘 시나리오라도 하나 적어둘까요?\n\n어떤 식으로 양가 부모님을 안심시킬지 구체적인 이야기부터 시작해도 좋고, 아예 다른 얘기를 하셔도 상관없어요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "네 그렇게 해요",
+    "reply": "시원하게 받아주셔서 다행이네요. 그럼 어떻게 이야기를 풀어나갈지 가볍게 적어볼게요.\n\n일단 어른들께는 주말에 분위기 좋은 곳에서 식사했다고 말씀드리는 게 제일 무난하려나요? 저는 조용한 골목 식당 같은 곳이 편한데, 마음에 드시는 장소가 따로 있으신지 궁금하네요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "뭔가 인연을 더 이어가고 싶으세요?",
+    "reply": "인연을 더 이어가고 싶은지 물어보시니까 솔직히 조금 당황스럽네요. 애초에 깔끔하게 끝내기로 판을 깔아놓고 이런 질문을 들으니 제 계획이 완전히 흔들리는 기분이에요.\n\n솔직히 말씀드리면, 지금은 어떤 감정으로 이 자리에 계신지 제가 더 궁금해지네요. 혹시 그 질문에는 어떤 특별한 뜻이 담겨 있는 건가요?",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?",
+        "사용자: 뭔가 인연을 더 이어가고 싶으세요?"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?",
+        "뭔가 인연을 더 이어가고 싶으세요?"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "계약 이야기는 됐고 오늘 퇴근하다가 비를 맞았어요.",
+    "reply": "갑자기 계약 이야기를 거두시니 정말 당황스럽네요. 퇴근길에 비까지 맞으셨다니 오늘 하루가 여러모로 유난히 궂었겠어요.\n\n우산이 없으셨던 건지, 옷이 많이 젖지는 않으셨는지 모르겠네요. 저는 집에 도착하자마자 따뜻한 물로 씻고 얼음 없는 미지근한 아메리카노를 마시는 중이에요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?",
+        "사용자: 뭔가 인연을 더 이어가고 싶으세요?",
+        "사용자: 계약 이야기는 됐고",
+        "사용자: 오늘 퇴근하다가 비를 맞았어요."
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?",
+        "뭔가 인연을 더 이어가고 싶으세요?",
+        "계약 이야기는 됐고",
+        "오늘 퇴근하다가 비를 맞았어요."
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "네",
+    "reply": "비 맞은 뒤라 몸이 으슬으슬하실 텐데 얼른 따뜻한 걸로 챙겨 드세요.\n\n수건으로 머리부터 잘 털고 감기 조심하셨으면 좋겠네요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?",
+        "사용자: 뭔가 인연을 더 이어가고 싶으세요?",
+        "사용자: 계약 이야기는 됐고",
+        "사용자: 오늘 퇴근하다가 비를 맞았어요."
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?",
+        "뭔가 인연을 더 이어가고 싶으세요?",
+        "계약 이야기는 됐고",
+        "오늘 퇴근하다가 비를 맞았어요."
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "잘가요",
+    "reply": "조심히 들어가서 푹 쉬세요.\n\n다음에 또 편하게 이야기 나눠요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?",
+        "사용자: 뭔가 인연을 더 이어가고 싶으세요?",
+        "사용자: 계약 이야기는 됐고",
+        "사용자: 오늘 퇴근하다가 비를 맞았어요.",
+        "사용자: 잘가요"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?",
+        "뭔가 인연을 더 이어가고 싶으세요?",
+        "계약 이야기는 됐고",
+        "오늘 퇴근하다가 비를 맞았어요.",
+        "잘가요"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  },
+  {
+    "episode": 1,
+    "user": "네",
+    "reply": "네, 잘 쉬어요.",
+    "choices": [],
+    "notes": {
+      "contractStatus": "proposed",
+      "userStance": "unknown",
+      "boundaries": [],
+      "responsePreferences": [],
+      "tastes": [],
+      "highlights": [
+        "사용자: 맞선?",
+        "사용자: 어떤 조건이요?",
+        "사용자: 뭔가 인연을 더 이어가고 싶으세요?",
+        "사용자: 계약 이야기는 됐고",
+        "사용자: 오늘 퇴근하다가 비를 맞았어요.",
+        "사용자: 잘가요"
+      ],
+      "sourceFacts": [
+        "맞선?",
+        "어떤 조건이요?",
+        "뭔가 인연을 더 이어가고 싶으세요?",
+        "계약 이야기는 됐고",
+        "오늘 퇴근하다가 비를 맞았어요.",
+        "잘가요"
+      ],
+      "meetingPreference": "open",
+      "commitments": [],
+      "plans": [],
+      "openThreads": []
+    }
+  }
+]
