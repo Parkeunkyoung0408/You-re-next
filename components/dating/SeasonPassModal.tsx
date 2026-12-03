@@ -6,7 +6,7 @@ import { ShimmerButton } from "@/components/ui/magic-ui";
 import {
   getSignedInEmail,
   isAuthConfigured,
-  sendLoginLink,
+  signInWithKakao,
   signOut,
 } from "@/lib/authClient";
 import { fetchPassStatus, type PassStatus } from "@/lib/passClient";
@@ -14,6 +14,8 @@ import {
   SEASON_1_PASS_FEATURES,
   SEASON_1_PASS_PRODUCT,
 } from "@/lib/seasonPass";
+import { track } from "@/lib/analytics";
+import { requestKakaoPaySeasonPass } from "@/lib/kakaoPayClient";
 import { isTossConfigured, requestSeasonPassPayment } from "@/lib/tossClient";
 
 interface SeasonPassModalProps {
@@ -31,7 +33,7 @@ function withParticle(name: string): string {
   return code % 28 === 0 ? "와" : "과";
 }
 
-type Step ="loading" | "login" | "link_sent" | "pay" | "owned" | "error";
+type Step ="loading" | "login" | "pay" | "owned" | "error";
 
 export default function SeasonPassModal({
   characterName,
@@ -40,7 +42,6 @@ export default function SeasonPassModal({
 }: SeasonPassModalProps) {
   const [step, setStep] = useState<Step>("loading");
   const [status, setStatus] = useState<PassStatus | null>(null);
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -50,6 +51,9 @@ export default function SeasonPassModal({
       const s = await fetchPassStatus();
       if (cancelled) return;
       setStatus(s);
+      track("paywall_view", {
+        state: !s ? "error" : s.hasSeason1Pass ? "owned" : !s.authenticated ? "login" : "pay",
+      });
       if (!s) {
         setStep("error");
         setMessage("결제 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -66,21 +70,14 @@ export default function SeasonPassModal({
     };
   }, []);
 
-  async function handleSendLink() {
-    const trimmed = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setMessage("이메일 주소를 확인해 주세요.");
-      return;
-    }
+  function handleLogin() {
     setBusy(true);
     setMessage("");
     try {
-      await sendLoginLink(trimmed, "/play?pass=resume");
-      setStep("link_sent");
+      signInWithKakao("/play?pass=resume");
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "메일을 보내지 못했어요.");
-    } finally {
       setBusy(false);
+      setMessage(err instanceof Error ? err.message : "로그인을 시작하지 못했어요.");
     }
   }
 
@@ -88,12 +85,24 @@ export default function SeasonPassModal({
     if (!status?.userId) return;
     setBusy(true);
     setMessage("");
+    track("begin_checkout", {
+      currency: "KRW",
+      value: SEASON_1_PASS_PRODUCT.priceKrw,
+      payment_type: status.paymentProvider ?? "none",
+      items: [{ item_id: SEASON_1_PASS_PRODUCT.code, item_name: SEASON_1_PASS_PRODUCT.name, price: SEASON_1_PASS_PRODUCT.priceKrw, quantity: 1 }],
+    });
     try {
+      if (status.paymentProvider === "kakaopay") {
+        await requestKakaoPaySeasonPass();
+        return; // 카카오페이 결제창으로 이동 중이므로 버튼을 계속 잠가 둔다
+      }
       await requestSeasonPassPayment({
         userId: status.userId,
         email: getSignedInEmail(),
       });
+      setBusy(false);
     } catch (err) {
+      setBusy(false);
       // 사용자가 결제창을 닫은 경우도 여기로 온다
       const msg = err instanceof Error ? err.message : "";
       setMessage(
@@ -101,13 +110,13 @@ export default function SeasonPassModal({
           ? "결제를 취소했어요."
           : msg || "결제창을 열지 못했어요.",
       );
-    } finally {
-      setBusy(false);
     }
   }
 
   const authReady = isAuthConfigured();
-  const payReady = isTossConfigured();
+  const payReady =
+    status?.paymentProvider === "kakaopay" ||
+    (status?.paymentProvider === "toss" && isTossConfigured());
 
   return (
     <div
@@ -155,8 +164,8 @@ export default function SeasonPassModal({
               <span className="text-3xl font-semibold tracking-tight text-white">
                 {SEASON_1_PASS_PRODUCT.priceKrw.toLocaleString()}원
               </span>
-              <span className="text-sm text-zinc-500 line-through">
-                {SEASON_1_PASS_PRODUCT.originalPriceKrw.toLocaleString()}원
+              <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                런칭 얼리버드
               </span>
               <span className="text-xs text-zinc-400">1회 결제 · 구독 아님</span>
             </div>
@@ -204,59 +213,22 @@ export default function SeasonPassModal({
               ) : (
                 <>
                   <p className="text-xs text-zinc-300">
-                    구매한 패스를 안전하게 보관하려면 이메일로 로그인해 주세요.
-                    비밀번호 없이, 메일로 온 링크만 누르면 돼요.
+                    구매할 패스를 연결할 카카오 계정으로 로그인해 주세요.
+                    로그인 후 결제 안내로 돌아와요.
                   </p>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void handleSendLink();
-                    }}
-                    className="flex flex-col gap-2 sm:flex-row"
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleLogin}
+                    className="w-full rounded-xl bg-[#FEE500] px-4 py-3 text-sm font-semibold text-[#191919] transition hover:bg-[#ffed4a] disabled:opacity-60"
                   >
-                    <input
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="min-w-0 flex-1 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="ny-primary shrink-0 !px-4 !py-3 !text-sm"
-                    >
-                      {busy ? "보내는 중…" : "로그인 링크 받기"}
-                    </button>
-                  </form>
+                    {busy ? "카카오로 이동 중…" : "카카오 로그인하고 계속하기"}
+                  </button>
                   <p className="text-[11px] text-zinc-500">
                     지금까지의 대화 기록은 이 기기에 그대로 남아 있어요.
                   </p>
                 </>
               )}
-            </div>
-          )}
-
-          {step === "link_sent" && (
-            <div className="space-y-2 rounded-2xl border border-[#fe8fb5]/25 bg-[#fe8fb5]/[0.06] p-4 text-center">
-              <p className="text-sm font-semibold text-white">
-                메일함을 확인해 주세요
-              </p>
-              <p className="text-xs leading-relaxed text-zinc-300">
-                <span className="font-medium text-white">{email.trim()}</span>
-                으로 로그인 링크를 보냈어요. 링크를 누르면 이 화면으로 돌아와
-                바로 결제할 수 있어요.
-              </p>
-              <button
-                type="button"
-                onClick={() => setStep("login")}
-                className="text-[11px] text-zinc-400 underline-offset-2 hover:text-white hover:underline"
-              >
-                다른 이메일로 받기
-              </button>
             </div>
           )}
 
@@ -275,7 +247,7 @@ export default function SeasonPassModal({
                 >
                   {busy
                     ? "결제창 여는 중…"
-                    : `${SEASON_1_PASS_PRODUCT.priceKrw.toLocaleString()}원 결제하고 이어가기`}
+                    : `${status?.paymentProvider === "kakaopay" ? "카카오페이로 " : ""}${SEASON_1_PASS_PRODUCT.priceKrw.toLocaleString()}원 결제하기`}
                 </ShimmerButton>
               )}
               <p className="text-center text-[11px] text-zinc-500">
@@ -284,6 +256,8 @@ export default function SeasonPassModal({
                   type="button"
                   onClick={() => {
                     signOut();
+                    setStatus(null);
+                    setMessage("");
                     setStep("login");
                   }}
                   className="underline-offset-2 hover:text-white hover:underline"

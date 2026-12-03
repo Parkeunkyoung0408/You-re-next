@@ -904,3 +904,143 @@ test("P0/P1 Hardening: blind vs reveal assets, legacy 410 guard, production orig
     else process.env.PAYWALL_ENFORCEMENT = prevPaywall;
   }
 });
+
+test("face visibility follows the active account without deleting local results", () => {
+  const { visibleDatingStore } = require("../lib/dating/revealAccess.ts");
+  const raw = createInitialDatingStore();
+  const [first, second] = DATING_CHARACTERS;
+  raw.progressByCharacter[first.id].isRevealed = true;
+  raw.progressByCharacter[second.id].isRevealed = true;
+  raw.resultArchive = [{ characterId: first.id, matched: true, isCharacterRevealed: true }, { characterId: second.id, matched: true, isCharacterRevealed: true }];
+  const signedOut = visibleDatingStore(raw, null);
+  assert.ok(signedOut.resultArchive.every(card => !card.isCharacterRevealed));
+  assert.equal(signedOut.resultArchive[0].matched, true);
+  const accountA = { userId: "A", freeCharacterId: first.id, unlockedCharacterIds: [first.id], hasPass: false };
+  const visible = visibleDatingStore(raw, accountA);
+  assert.equal(visible.progressByCharacter[first.id].isRevealed, true);
+  assert.equal(visible.progressByCharacter[second.id].isRevealed, false);
+  const accountB = visibleDatingStore(raw, { ...accountA, userId: "B", unlockedCharacterIds: [] });
+  assert.equal(accountB.progressByCharacter[first.id].isRevealed, false);
+  assert.equal(raw.progressByCharacter[second.id].isRevealed, true);
+});
+
+test("new season keeps account face access and legacy migration ownership", () => {
+  const { startNewSeason } = require("../lib/dating/storage.ts");
+  const { visibleDatingStore } = require("../lib/dating/revealAccess.ts");
+  const raw = createInitialDatingStore();
+  const id = DATING_CHARACTERS[0].id;
+  raw.legacyRevealIds = [id]; raw.legacyRevealOwnerId = "A";
+  const next = startNewSeason(raw);
+  assert.equal(next.legacyRevealOwnerId, "A");
+  assert.deepEqual(next.legacyRevealIds, [id]);
+  assert.equal(visibleDatingStore(next, { userId: "A", freeCharacterId: id, unlockedCharacterIds: [id], hasPass: false }).progressByCharacter[id].isRevealed, true);
+  assert.equal(visibleDatingStore(next, null).progressByCharacter[id].isRevealed, false);
+});
+
+test("only successful match responses carry verifiable reveal proof", () => {
+  const previous = process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_SECRET_KEY = "test-reveal-signing-key";
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||= "https://example.supabase.co";
+  try {
+    const { signMatchResult, verifyMatchProof } = require("../lib/revealServer.ts");
+    const id = DATING_CHARACTERS[0].id;
+    const failed = { resultCard: { matched: false, characterId: id } };
+    assert.equal(signMatchResult(failed), failed);
+    const signed = signMatchResult({ resultCard: { matched: true, characterId: id, createdAt: "2026-12-03" } });
+    assert.equal(verifyMatchProof(signed.resultCard.revealProof, id), true);
+    assert.equal(verifyMatchProof(signed.resultCard.revealProof, DATING_CHARACTERS[1].id), false);
+    assert.equal(verifyMatchProof(signed.resultCard.revealProof + "tampered", id), false);
+  } finally {
+    if (previous === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = previous;
+  }
+});
+
+test("a matched partner remains selectable while their portrait is locked", () => {
+  const state = createInitialDatingStore();
+  const progress = state.progressByCharacter[DATING_CHARACTERS[0].id];
+  progress.completedEpisodes = [1];
+  progress.isRevealed = false;
+  progress.finalizedResultCard = { matched: true, endingType: "NORMAL_END", isForcedExit: false };
+  assert.equal(isSelectableForSeasonFinal(progress), true);
+});
+
+test("production paywall is fail-closed when Supabase env is missing", async () => {
+  const { isPaywallStrict, verifyPaidFeatureAccess } = require("../lib/entitlements.ts");
+  const keys = ["NODE_ENV", "PAYWALL_ENFORCEMENT", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    for (const k of keys) delete process.env[k];
+    assert.equal(isPaywallStrict(), false, "dev without Supabase stays in preview");
+    process.env.NODE_ENV = "production";
+    assert.equal(isPaywallStrict(), true, "production without Supabase must not be free");
+    const denied = await verifyPaidFeatureAccess(new Request("https://app.example/api"), "ep2_plus");
+    assert.equal(denied.allowed, false);
+    process.env.PAYWALL_ENFORCEMENT = "preview";
+    assert.equal(isPaywallStrict(), false, "explicit preview opt-in still works");
+  } finally {
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
+});
+
+test("reveal legacy import forwards at most one character id to the claim RPC", async () => {
+  const keys = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  const prevFetch = global.fetch;
+  let rpcBody = null;
+  try {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+    process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
+    global.fetch = async (url, options) => {
+      const u = String(url);
+      if (u.includes("/auth/v1/user")) return { ok: true, json: async () => ({ id: "user-1" }) };
+      if (u.includes("/rpc/claim_character_reveal")) {
+        rpcBody = JSON.parse(options.body);
+        return { ok: true, json: async () => ({}) };
+      }
+      if (u.includes("/reveal_access")) {
+        return { ok: true, json: async () => [{ free_character_id: "seojun_01", unlocked_character_ids: ["seojun_01"] }] };
+      }
+      return { ok: true, json: async () => [] };
+    };
+    const { POST } = require("../app/api/dating/reveal/route.ts");
+    const res = await POST(new Request("https://app.example/api/dating/reveal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: "sb-access-token=jwt" },
+      body: JSON.stringify({ characterId: null, legacyIds: ["seojun_01", "siwoo_02", "taeo_03"] }),
+    }));
+    assert.equal(res.status, 200);
+    assert.deepEqual(rpcBody.p_legacy_ids, ["seojun_01"]);
+  } finally {
+    global.fetch = prevFetch;
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
+});
+
+test("novel illustration route is blocked before any paid/AI work while the feature is off", async () => {
+  const prev = process.env.NEXT_PUBLIC_ENABLE_NOVEL_ILLUSTRATION;
+  delete process.env.NEXT_PUBLIC_ENABLE_NOVEL_ILLUSTRATION;
+  const prevFetch = global.fetch;
+  let called = false;
+  global.fetch = async () => { called = true; throw new Error("no network expected"); };
+  try {
+    for (const k of Object.keys(require.cache)) {
+      if (k.includes("seasonPass") || k.includes("novel/illustrate")) delete require.cache[k];
+    }
+    const { POST } = require("../app/api/dating/novel/illustrate/route.ts");
+    const res = await POST(new Request("https://app.example/api/dating/novel/illustrate", { method: "POST", body: "{}" }));
+    assert.equal(res.status, 404);
+    assert.equal((await res.json()).code, "FEATURE_DISABLED");
+    assert.equal(called, false);
+  } finally {
+    global.fetch = prevFetch;
+    if (prev !== undefined) process.env.NEXT_PUBLIC_ENABLE_NOVEL_ILLUSTRATION = prev;
+  }
+});

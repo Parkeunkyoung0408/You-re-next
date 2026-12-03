@@ -1,5 +1,6 @@
 "use client";
 
+import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
 import { hasFinishedEpisode1 } from "@/lib/dating/engine";
 import {
@@ -20,6 +21,7 @@ import type {
 } from "@/lib/dating/types";
 
 interface CharacterGalleryProps {
+  signedIn: boolean;
   selectedCharacterId: string;
   chosenPartnerId: string | null;
   progressByCharacter: Record<string, CharacterProgress>;
@@ -46,6 +48,7 @@ function isProgressEnded(prog?: CharacterProgress): boolean {
 }
 
 export default function CharacterGallery({
+  signedIn,
   selectedCharacterId,
   chosenPartnerId,
   progressByCharacter,
@@ -61,6 +64,7 @@ export default function CharacterGallery({
   onEnterFinalChoice,
   onStartNewSeason,
 }: CharacterGalleryProps) {
+  const voice = useCharacterVoice(signedIn);
   const activeChar: DatingCharacter =
     DATING_CHARACTERS.find((c) => c.id === selectedCharacterId) ||
     DATING_CHARACTERS[0];
@@ -101,9 +105,42 @@ export default function CharacterGallery({
   const hiddenCount = DATING_CHARACTERS.filter(
     (c) => progressByCharacter[c.id]?.unlockedHiddenEnding,
   ).length;
+  const ongoingCharacters = signedIn && !isSoloFinished
+    ? DATING_CHARACTERS.filter((character) => {
+        const progress = progressByCharacter[character.id];
+        return Boolean(progress?.activeSession && !progress.finalizedResultCard && !isProgressEnded(progress));
+      })
+    : [];
 
   return (
     <div className="space-y-9">
+      {ongoingCharacters.length > 0 && (
+        <section aria-labelledby="ongoing-conversations" className="rounded-2xl border border-[#fe8fb5]/25 bg-[#fe8fb5]/[0.06] p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="ongoing-conversations" className="text-base font-semibold text-white">대화 중인 상대</h2>
+            <p className="text-xs text-zinc-400">이 기기에 저장된 대화를 이어가세요</p>
+          </div>
+          <div className="space-y-3">
+            {ongoingCharacters.map((character) => {
+              const progress = progressByCharacter[character.id];
+              const session = progress.activeSession!;
+              const lastMessage = session.history.at(-1)?.text;
+              return (
+                <div key={character.id} className="flex items-center gap-3 rounded-xl bg-black/20 p-3 sm:gap-4">
+                  <img src={progress.isRevealed ? character.portraitUrl : character.blindPortraitUrl} alt={progress.isRevealed ? character.name : `${character.name} 블라인드 실루엣`} className="h-14 w-14 shrink-0 rounded-xl object-cover object-top" />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-white">
+                      {character.name}<span className="text-xs font-normal text-pink-200">{session.episode}화 · {session.turn >= 6 ? "최종 선택 대기" : "대화 중"}</span>
+                    </p>
+                    {lastMessage && <p className="mt-1 line-clamp-1 text-xs text-zinc-400">{lastMessage}</p>}
+                  </div>
+                  <button type="button" disabled={loadingEpisode} onClick={() => { voice.stop(); onResumeActive(character.id); }} aria-label={`${character.name} ${session.episode}화 대화 이어가기`} className="shrink-0 rounded-xl bg-[#fe8fb5] px-3 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-pink-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 disabled:opacity-50">이어가기</button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {/* Magic UI Hero Banner */}
       <BlurFade>
         <section className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-zinc-950/80 p-7 shadow-2xl backdrop-blur-xl sm:p-10">
@@ -149,8 +186,8 @@ export default function CharacterGallery({
                 <strong className="font-medium text-zinc-100">
                   「다음에도 너」
                 </strong>
-                로 마음이 통하면 블러가 걷히며 상대의 얼굴이 공개되고, 1화의
-                기억을 품은 2·3화 대면 데이트로 이어집니다.
+                로 마음이 통하면, 로그인 후 첫 매칭 상대 한 명의 얼굴을 무료로 볼 수 있어요.
+                다른 상대의 얼굴과 2·3화 대면 데이트는 시즌 패스로 열려요.
               </p>
             </div>
 
@@ -215,9 +252,8 @@ export default function CharacterGallery({
             </div>
           </MagicCard>
         ) : chosenChar && chosenProgress ? (
-          <MagicCard className="p-5 sm:p-6">
-            <ShineBorder shineColor={["#fe8fb5", "#9c40ff", "#ffaa40"]} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <section className="rounded-2xl border border-white/[0.09] bg-zinc-950/80 px-5 pb-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
                 <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#fe8fb5]">
                   MY CHOICE · {chosenChar.name} 대면 데이트 진행 중
@@ -231,7 +267,7 @@ export default function CharacterGallery({
                   엔딩과 시크릿 엔딩이 열립니다.
                 </p>
               </div>
-              <ShimmerButton
+              <button
                 type="button"
                 disabled={loadingEpisode}
                 onClick={() =>
@@ -243,12 +279,12 @@ export default function CharacterGallery({
                         chosenProgress.unlockedEpisode,
                       )
                 }
-                className="shrink-0 text-xs"
+                className="shrink-0 rounded-xl border border-white/15 bg-white/[0.03] px-5 py-3 text-xs font-medium text-white hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 disabled:opacity-50"
               >
                 {chosenChar.name} EP.0{chosenProgress.unlockedEpisode} 이어가기
-              </ShimmerButton>
+              </button>
             </div>
-          </MagicCard>
+          </section>
         ) : canEnterFinalChoice ? (
           <MagicCard className="p-5 sm:p-6">
             <ShineBorder shineColor={["#ffaa40", "#fe8fb5", "#9c40ff"]} />
@@ -320,6 +356,12 @@ export default function CharacterGallery({
             )}
           </div>
 
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={voice.toggle} aria-pressed={voice.enabled && !voice.needsClick} className="rounded-full border border-white/20 px-3 py-2 text-xs text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-pink-300">
+              {voice.needsClick ? "눌러서 목소리 켜기" : voice.enabled ? "목소리 끄기" : "목소리 켜기"}
+            </button>
+            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "카드에 마우스를 올리거나 눌러 목소리를 들어보세요")}</span>
+          </div>
           <div className="grid gap-4 sm:grid-cols-3">
             {DATING_CHARACTERS.map((char) => {
               const prog = progressByCharacter[char.id];
@@ -345,7 +387,10 @@ export default function CharacterGallery({
                   )}
                   <button
                     type="button"
-                    onClick={() => onSelectCharacter(char.id)}
+                    onPointerEnter={(event) => voice.hover(char.id, event.pointerType)}
+                    onPointerLeave={() => voice.stop(char.id)}
+                    onBlur={() => voice.stop(char.id)}
+                    onClick={() => { onSelectCharacter(char.id); voice.play(char.id); }}
                     className="group block h-full w-full text-left"
                   >
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-zinc-950">
@@ -382,6 +427,9 @@ export default function CharacterGallery({
                         )}
 
                         <div className="flex items-center gap-1">
+                          {ongoingCharacters.some((character) => character.id === char.id) && (
+                            <span className="rounded-full border border-emerald-300/30 bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-100">대화 중</span>
+                          )}
                           {chosenPartnerId === char.id &&
                             !prog?.isFinalCouple &&
                             !ended && (

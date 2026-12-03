@@ -66,7 +66,7 @@ export async function downloadResultCardPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const isRevealed = Boolean(card.isCharacterRevealed || card.matched);
+  const isRevealed = Boolean(card.isCharacterRevealed);
 
   // 9:16 Base dark velvet gradient
   const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -159,7 +159,7 @@ export async function downloadResultCardPng(
             : card.isFinalCouple
               ? `${card.endingTier || "COUPLE"} · ${card.endingTitle || "최종 커플 성사"}`
               : card.matched
-                ? "NORMAL MATCH · 비주얼 공개"
+                ? (isRevealed ? "NORMAL MATCH · 비주얼 공개" : "NORMAL MATCH · 얼굴 공개 대기")
                 : !isRevealed
                   ? "BLIND FAILED · 블라인드 유지"
                   : "MISSED SIGNAL · 아쉽게 엇갈림";

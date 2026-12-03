@@ -7,6 +7,7 @@ import {
   loadNovelIllustrationFromIdb,
   saveNovelIllustrationToIdb,
 } from "@/lib/dating/illustrationStore";
+import { NOVEL_ILLUSTRATION_ENABLED } from "@/lib/seasonPass";
 import { exportDatingNovelHtml } from "@/lib/dating/novelBook";
 import {
   AnimatedGradientText,
@@ -19,6 +20,7 @@ import {
 import type { DatingNovelBook } from "@/lib/dating/types";
 
 interface NovelReaderStageProps {
+  revealedCharacterIds: string[];
   books: DatingNovelBook[];
   activeBookId: string | null;
   generatingBook: boolean;
@@ -34,6 +36,7 @@ interface NovelReaderStageProps {
 }
 
 export default function NovelReaderStage({
+  revealedCharacterIds,
   books,
   activeBookId,
   generatingBook,
@@ -261,7 +264,7 @@ export default function NovelReaderStage({
               <div className="relative overflow-hidden rounded-2xl border border-white/[0.14] bg-zinc-900 shadow-2xl">
                 <div className="aspect-[3/4] w-full overflow-hidden">
                   <img
-                    src={character.portraitUrl}
+                    src={revealedCharacterIds.includes(character.id) ? character.portraitUrl : character.blindPortraitUrl}
                     alt={character.name}
                     onError={(e) => {
                       e.currentTarget.src = character.fallbackPortraitUrl;
@@ -436,6 +439,7 @@ export default function NovelReaderStage({
                   </h2>
                 </div>
 
+                {NOVEL_ILLUSTRATION_ENABLED && (
                 <button
                   type="button"
                   disabled={Boolean(illustratingKey)}
@@ -453,6 +457,7 @@ export default function NovelReaderStage({
                       ? "이 장면 삽화 다시 그리기"
                       : "AI 장면 삽화 그리기"}
                 </button>
+                )}
               </div>
 
               {/* Optional Generated Scene Illustration */}

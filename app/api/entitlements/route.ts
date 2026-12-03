@@ -8,10 +8,21 @@ import {
   getSupabaseUserFromRequest,
   isSupabaseConfigured,
 } from "@/lib/supabaseServer";
+import { isKakaoPayConfigured } from "@/lib/kakaoPayServer";
+
+/** 결제창에 쓸 PG. 카카오페이 직접 계약을 우선한다. */
+function activePaymentProvider(): "kakaopay" | "toss" | null {
+  if (isKakaoPayConfigured()) return "kakaopay";
+  if (process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY?.trim() && process.env.TOSS_SECRET_KEY?.trim()) {
+    return "toss";
+  }
+  return null;
+}
 
 export async function GET(request: Request) {
   const configured = isSupabaseConfigured();
   const strict = isPaywallStrict();
+  const paymentProvider = activePaymentProvider();
 
   if (!configured) {
     return NextResponse.json({
@@ -23,6 +34,7 @@ export async function GET(request: Request) {
         ? SEASON_1_PASS_PRODUCT.illustrationCredits
         : 0,
       product: SEASON_1_PASS_PRODUCT,
+      paymentProvider,
     });
   }
 
@@ -35,6 +47,7 @@ export async function GET(request: Request) {
       hasSeason1Pass: false,
       illustrationCredits: 0,
       product: SEASON_1_PASS_PRODUCT,
+      paymentProvider,
     });
   }
 
@@ -48,5 +61,6 @@ export async function GET(request: Request) {
     illustrationCredits: entitlement?.illustration_credits ?? 0,
     grantedAt: entitlement?.granted_at ?? null,
     product: SEASON_1_PASS_PRODUCT,
+    paymentProvider,
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DotPattern } from "@/components/ui/magic-ui";
 import {
@@ -41,8 +41,12 @@ import RivalPingOverlay from "./RivalPingOverlay";
 import ResultCardModal from "./ResultCardModal";
 import ResultArchive from "./ResultArchive";
 import SeasonPassModal from "./SeasonPassModal";
-import { ensureFreshSession } from "@/lib/authClient";
+import { ensureFreshSession, signInWithKakao, signOut } from "@/lib/authClient";
 import { fetchPassStatus, isPaywallResponse } from "@/lib/passClient";
+import { track } from "@/lib/analytics";
+import PassActivatedSheet from "./PassActivatedSheet";
+
+import { visibleDatingStore, type RevealAccess } from "@/lib/dating/revealAccess";
 
 type DatingView = "gallery" | "chat" | "final" | "novel" | "archive";
 
@@ -57,7 +61,9 @@ const PAYWALL_ERROR_MESSAGE =
   "2화부터는 시즌 1 올인원 패스가 필요해요.";
 
 export default function DatingApp() {
-  const [store, setStore] = useState<DatingStoreState>(createInitialDatingStore);
+  const [rawStore, setStore] = useState<DatingStoreState>(createInitialDatingStore);
+  const [revealAccess, setRevealAccess] = useState<RevealAccess | null>(null);
+  const authEpoch = useRef(0);
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<DatingView>("gallery");
 
@@ -79,6 +85,152 @@ export default function DatingApp() {
     blocked?: BlockedEpisode;
   } | null>(null);
   const [notice, setNotice] = useState("");
+  const [showPassActivated, setShowPassActivated] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const store = visibleDatingStore(rawStore, signedIn ? revealAccess : null);
+
+  useEffect(() => {
+    let active = true;
+    void ensureFreshSession().then((authenticated) => {
+      if (active) {
+        setSignedIn(authenticated);
+        setAuthLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || !signedIn) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch("/api/dating/reveal", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        let access = data as RevealAccess;
+        if (!rawStore.legacyRevealOwnerId && rawStore.legacyRevealIds?.length) {
+          const imported = await fetch("/api/dating/reveal", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ characterId: null, legacyIds: rawStore.legacyRevealIds }),
+          });
+          const result = await imported.json();
+          if (!imported.ok) throw new Error(result.error);
+          access = result;
+          if (!cancelled) setStore(prev => ({ ...prev, legacyRevealOwnerId: access.userId }));
+        }
+        if (!access.freeCharacterId) {
+          const firstMatch = [...rawStore.resultArchive].reverse().find(card => card.matched && card.revealProof);
+          if (firstMatch) {
+            const claimed = await fetch("/api/dating/reveal", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ characterId: firstMatch.characterId, proof: firstMatch.revealProof }),
+            });
+            const result = await claimed.json();
+            if (!claimed.ok) throw new Error(result.error);
+            access = result;
+          }
+        }
+        if (!cancelled) setRevealAccess(access);
+      } catch (err) {
+        if (!cancelled) setNotice(err instanceof Error ? err.message : "얼굴 공개 권한을 불러오지 못했어요.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [hydrated, signedIn, rawStore.legacyRevealOwnerId, rawStore.legacyRevealIds]);
+
+  async function claimMatchedFace(card: ResultCard, showPaywall = false): Promise<boolean> {
+    if (revealAccess?.unlockedCharacterIds.includes(card.characterId)) return true;
+    if (!signedIn || !card.matched) return false;
+    const epoch = authEpoch.current;
+    try {
+      if (!await ensureFreshSession()) { setSignedIn(false); setRevealAccess(null); return false; }
+      const response = await fetch("/api/dating/reveal", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: card.characterId, proof: card.revealProof }),
+      });
+      const data = await response.json();
+      if (epoch !== authEpoch.current) return false;
+      if (response.status === 402) {
+        setRevealAccess(data);
+        if (showPaywall) {
+          window.sessionStorage.setItem("ny-paid-reveal", card.characterId);
+          setShowResultModal(false); setPassModal({});
+        }
+        return false;
+      }
+      if (!response.ok) throw new Error(data.error);
+      setRevealAccess(data);
+      track("face_reveal", { character_id: card.characterId, episode: card.episode });
+      return true;
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "얼굴을 공개하지 못했어요.");
+      return false;
+    }
+  }
+
+  async function handleRevealFace() {
+    const card = rawStore.progressByCharacter[store.selectedCharacterId]?.finalizedResultCard;
+    if (!card) return;
+    if (!signedIn) {
+      saveDatingStore(rawStore);
+      window.sessionStorage.setItem("ny-pending-reveal", card.characterId);
+      handleAuthClick();
+      return;
+    }
+    if (await claimMatchedFace(card, true)) setRevealModalEnding(card.endingType);
+  }
+
+  useEffect(() => {
+    if (!hydrated || !revealAccess) return;
+    const id = window.sessionStorage.getItem("ny-pending-reveal");
+    if (!id) return;
+    window.sessionStorage.removeItem("ny-pending-reveal");
+    setStore(prev => ({ ...prev, selectedCharacterId: id }));
+    setShowResultModal(true);
+    const card = rawStore.progressByCharacter[id]?.finalizedResultCard;
+    if (card) void claimMatchedFace(card).then(revealed => {
+      if (revealed) setRevealModalEnding(card.endingType);
+    });
+  }, [hydrated, revealAccess]);
+
+  useEffect(() => {
+    const clearAccount = () => {
+      authEpoch.current += 1;
+      setSignedIn(false);
+      setRevealAccess(null);
+      setRevealModalEnding(null);
+      setView("gallery");
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "ny-auth-session") clearAccount();
+    };
+    window.addEventListener("ny-auth-changed", clearAccount);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("ny-auth-changed", clearAccount);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  function handleAuthClick() {
+    if (signedIn) {
+      signOut();
+      setSignedIn(false);
+      setRevealAccess(null);
+      setRevealModalEnding(null);
+      setNotice("로그아웃했어요.");
+      return;
+    }
+    try {
+      setAuthLoading(true);
+      signInWithKakao();
+    } catch (err) {
+      setAuthLoading(false);
+      setNotice(err instanceof Error ? err.message : "로그인을 시작하지 못했어요.");
+    }
+  }
 
   useEffect(() => {
     const loaded = loadDatingStore();
@@ -92,9 +244,12 @@ export default function DatingApp() {
       // 로그인 메일 링크 / 결제 완료 후 돌아온 경우
       const passParam = params.get("pass");
       if (passParam === "activated") {
-        setNotice(
-          "시즌 1 올인원 패스가 열렸어요. 선택한 상대와 2화를 이어가 보세요.",
-        );
+        const pendingFace = window.sessionStorage.getItem("ny-paid-reveal");
+        if (pendingFace) {
+          window.sessionStorage.setItem("ny-pending-reveal", pendingFace);
+          window.sessionStorage.removeItem("ny-paid-reveal");
+        }
+        setShowPassActivated(true);
       } else if (passParam === "resume") {
         setPassModal({});
       }
@@ -121,8 +276,8 @@ export default function DatingApp() {
 
   useEffect(() => {
     if (!hydrated) return;
-    saveDatingStore(store);
-  }, [store, hydrated]);
+    saveDatingStore(rawStore);
+  }, [rawStore, hydrated]);
 
   const activeCharacter =
     getCharacterById(store.selectedCharacterId) || DATING_CHARACTERS[0];
@@ -160,6 +315,18 @@ export default function DatingApp() {
       };
     });
   };
+
+  /** 회차 결과 (엔딩 분포·완주율·매칭률) */
+  function trackEpisodeEnd(card: ResultCard) {
+    track("episode_end", {
+      character_id: card.characterId,
+      episode: card.episode,
+      ending_type: card.endingType ?? "UNKNOWN",
+      matched: Boolean(card.matched),
+      final_affinity: card.finalAffinity,
+      demo_mode: store.demoMode,
+    });
+  }
 
   async function startEpisode(
     characterId: string,
@@ -298,6 +465,12 @@ export default function DatingApp() {
       },
     }));
 
+    track("episode_start", {
+      character_id: character.id,
+      episode,
+      demo_mode: store.demoMode,
+      switched: Boolean(switchedFromName),
+    });
     setLoadingEpisode(false);
     setView("chat");
   }
@@ -691,6 +864,7 @@ export default function DatingApp() {
           data.code === "MODEL_OVERLOADED"
         ) {
           setQuotaHit(true);
+          track("ai_quota_hit", { status: res.status, code: data.code ?? "" });
         }
         if (openPaywallFromResponse(data)) {
           throw new Error(PAYWALL_ERROR_MESSAGE);
@@ -725,6 +899,7 @@ export default function DatingApp() {
       // Branch 1: FORCED_EXIT -> immediate end, NO visual reveal
       if (payload.endingType === "FORCED_EXIT" && payload.resultCard) {
         const forcedCard = payload.resultCard;
+        trackEpisodeEnd(forcedCard);
         setStore((prev) => {
           const cur =
             prev.progressByCharacter[charId] || createInitialProgress(charId);
@@ -762,7 +937,8 @@ export default function DatingApp() {
       // Branch 2: EARLY_MATCH (Hidden Ending on Turns 4~5) -> Immediate match & First Reveal!
       if (payload.endingType === "EARLY_MATCH" && payload.resultCard) {
         const earlyCard = payload.resultCard;
-        const newlyRevealed = !wasRevealedBefore && payload.isCharacterRevealed;
+        trackEpisodeEnd(earlyCard);
+        const newlyRevealed = !wasRevealedBefore && await claimMatchedFace(earlyCard);
 
         setStore((prev) => {
           const cur =
@@ -913,9 +1089,10 @@ export default function DatingApp() {
       if (!card) {
         throw new Error("결과 카드 데이터가 비어 있습니다.");
       }
+      trackEpisodeEnd(card);
 
       const newlyRevealed =
-        !wasRevealedBefore && Boolean(payload.isCharacterRevealed);
+        !wasRevealedBefore && card.matched && await claimMatchedFace(card);
 
       setStore((prev) => {
         const cur =
@@ -1015,11 +1192,13 @@ export default function DatingApp() {
             onClick={() => setView("gallery")}
             className="group flex items-center gap-3 text-left"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.14] bg-zinc-950 text-[11px] font-semibold tracking-wider text-white shadow-inner transition group-hover:border-white/30">
-              <span className="bg-gradient-to-br from-[#ffaa40] via-[#fe8fb5] to-[#9c40ff] bg-clip-text text-transparent">
-                NY
-              </span>
-            </div>
+            <img
+              src="/brand/next-is-you-icon.jpg"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-lg object-cover"
+            />
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-base font-semibold tracking-tight text-white">
@@ -1133,24 +1312,11 @@ export default function DatingApp() {
 
             <button
               type="button"
-              onClick={() => {
-                setQuotaHit(false);
-                setError("");
-                setStore((prev) => ({ ...prev, demoMode: !prev.demoMode }));
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                store.demoMode
-                  ? "border-amber-400/35 bg-amber-400/10 text-amber-200"
-                  : "border-white/[0.12] bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white"
-              }`}
-              title="Gemini 실시간 AI와 무료 체험 모드를 전환합니다"
+              onClick={handleAuthClick}
+              disabled={authLoading}
+              className="inline-flex items-center justify-center rounded-lg border border-[#FEE500] bg-[#FEE500] px-3 py-1.5 text-xs font-semibold text-[#191919] transition hover:bg-[#ffed4a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEE500] disabled:cursor-wait disabled:opacity-60"
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  store.demoMode ? "bg-amber-300" : "bg-emerald-400"
-                }`}
-              />
-              {store.demoMode ? "체험 모드" : "Gemini AI"}
+              {authLoading ? "로그인 확인 중…" : signedIn ? "로그아웃" : "카카오 로그인"}
             </button>
 
             <button
@@ -1183,6 +1349,7 @@ export default function DatingApp() {
 
         {view === "gallery" && (
           <CharacterGallery
+            signedIn={signedIn}
             selectedCharacterId={store.selectedCharacterId}
             chosenPartnerId={chosenPartnerId}
             progressByCharacter={store.progressByCharacter}
@@ -1251,7 +1418,8 @@ export default function DatingApp() {
 
         {view === "novel" && (
           <NovelReaderStage
-            books={store.novelBooks || []}
+            revealedCharacterIds={revealAccess?.unlockedCharacterIds ?? []}
+            books={(store.novelBooks || []).filter(book => signedIn && revealAccess?.unlockedCharacterIds.includes(book.characterId))}
             activeBookId={activeNovelBookId}
             generatingBook={generatingNovel}
             generationError={novelError}
@@ -1281,7 +1449,7 @@ export default function DatingApp() {
       </main>
 
       {/* Cinematic Blur-to-Clear First Reveal Overlay */}
-      {revealModalEnding && (
+      {revealModalEnding && revealAccess?.unlockedCharacterIds.includes(activeCharacter.id) && (
         <RevealOverlay
           character={activeCharacter}
           endingType={revealModalEnding}
@@ -1306,6 +1474,8 @@ export default function DatingApp() {
       {showResultModal && activeProgress.finalizedResultCard && (
         <ResultCardModal
           card={activeProgress.finalizedResultCard}
+          onRevealFace={() => void handleRevealFace()}
+          revealLabel={!signedIn ? "카카오 로그인하고 얼굴 보기" : !revealAccess ? "공개 권한 확인 중" : revealAccess.freeCharacterId && !revealAccess.hasPass ? "패스로 얼굴 보기" : "얼굴 보기"}
           character={activeCharacter}
           loadingNext={loadingEpisode}
           isChosenPartner={chosenPartnerId === activeCharacter.id}
@@ -1337,6 +1507,17 @@ export default function DatingApp() {
       )}
 
       {/* Season 1 Pass — 로그인 + 결제 */}
+      {showPassActivated && (
+        <PassActivatedSheet
+          partnerName={
+            store.chosenPartnerId
+              ? getCharacterById(store.chosenPartnerId)?.name
+              : null
+          }
+          onClose={() => setShowPassActivated(false)}
+        />
+      )}
+
       {passModal && (
         <SeasonPassModal
           characterName={
@@ -1346,6 +1527,14 @@ export default function DatingApp() {
           }
           onClose={() => setPassModal(null)}
           onAlreadyOwned={() => {
+            const pendingFace = window.sessionStorage.getItem("ny-paid-reveal");
+            if (pendingFace) {
+              window.sessionStorage.removeItem("ny-paid-reveal");
+              const card = rawStore.progressByCharacter[pendingFace]?.finalizedResultCard;
+              if (card) void claimMatchedFace(card).then(revealed => {
+                if (revealed) setRevealModalEnding(card.endingType);
+              });
+            }
             const blocked = passModal.blocked;
             if (blocked) {
               void startEpisode(

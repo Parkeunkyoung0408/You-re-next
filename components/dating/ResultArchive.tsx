@@ -93,7 +93,7 @@ export default function ResultArchive({
         {cards.map((card, idx) => {
           const character = getCharacterById(card.characterId);
           const progress = progressByCharacter[card.characterId];
-          const isRevealed = Boolean(card.isCharacterRevealed || card.matched);
+          const isRevealed = Boolean(card.isCharacterRevealed);
           const isSeasonFinalCard = card.episodeTitle.startsWith("FINAL CHOICE");
           const isChosen = chosenPartnerId === card.characterId;
           const isHeldNow = Boolean(
