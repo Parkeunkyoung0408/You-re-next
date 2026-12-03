@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useState } from "react";
 import { getEpisodeScenario } from "@/lib/dating/characters";
 import { downloadResultCardPng } from "@/lib/dating/cardCanvas";
@@ -19,6 +21,8 @@ import type {
 
 interface ResultCardModalProps {
   card: ResultCard;
+  onRevealFace?: () => void;
+  revealLabel?: string;
   character: DatingCharacter;
   loadingNext: boolean;
   isChosenPartner?: boolean;
@@ -35,6 +39,8 @@ interface ResultCardModalProps {
 
 export default function ResultCardModal({
   card,
+  onRevealFace,
+  revealLabel,
   character,
   loadingNext,
   isChosenPartner = false,
@@ -51,7 +57,7 @@ export default function ResultCardModal({
   const [copied, setCopied] = useState(false);
   const [savingImg, setSavingImg] = useState(false);
 
-  const isRevealed = Boolean(card.isCharacterRevealed || card.matched);
+  const isRevealed = Boolean(card.isCharacterRevealed);
   const firstTalk = getFirstTalkTeaser(card);
   const nextEpisode: EpisodeNumber | null =
     card.matched && card.episode < 3
@@ -65,6 +71,7 @@ export default function ResultCardModal({
     setSavingImg(true);
     try {
       await downloadResultCardPng(card, character);
+      track("result_card_share", { method: "png", character_id: card.characterId, episode: card.episode, ending_type: card.endingType ?? "UNKNOWN" });
     } finally {
       setSavingImg(false);
     }
@@ -80,7 +87,7 @@ export default function ResultCardModal({
           : card.isFinalCouple
             ? "최종 커플 성사"
             : card.matched
-              ? "블라인드 매칭 성공 · 비주얼 공개"
+              ? (isRevealed ? "블라인드 매칭 성공 · 비주얼 공개" : "블라인드 매칭 성공 · 얼굴 공개 대기")
               : "BLIND FAILED · 블라인드 유지");
     const tierTag = card.endingTier ? `[${card.endingTier}] ` : "";
     const afterHoursLine = card.epilogue?.afterHoursText
@@ -100,6 +107,12 @@ export default function ResultCardModal({
       } else {
         await navigator.clipboard.writeText(summary);
       }
+      track("result_card_share", {
+        method: "share" in navigator ? "share_sheet" : "clipboard",
+        character_id: card.characterId,
+        episode: card.episode,
+        ending_type: card.endingType ?? "UNKNOWN",
+      });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -217,13 +230,17 @@ export default function ResultCardModal({
             </span>
           </div>
 
+          {!isRevealed && card.matched && onRevealFace && (
+            <button type="button" onClick={onRevealFace} className="absolute bottom-20 left-4 right-4 z-20 rounded-xl bg-[#FEE500] px-4 py-3 text-sm font-semibold text-zinc-950">{revealLabel}</button>
+          )}
+
           {!isRevealed && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
               <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] tracking-widest text-zinc-200 backdrop-blur-sm">
                 BLIND LOCKED
               </span>
               <p className="mt-2 text-[11px] font-medium text-zinc-300">
-                블라인드 유지 · 매칭 성공 시 공개
+                {card.matched ? "매칭 성공 · 얼굴 공개 대기" : "블라인드 유지 · 매칭 성공 시 공개"}
               </p>
             </div>
           )}

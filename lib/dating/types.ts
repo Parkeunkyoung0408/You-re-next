@@ -82,6 +82,7 @@ export const DatingSessionSchema = z.object({
 export type DatingSession = z.infer<typeof DatingSessionSchema>;
 
 export const ResultCardSchema = z.object({
+  revealProof: z.string().max(2000).optional(),
   episode: EpisodeNumberSchema,
   endingType: EndingTypeSchema,
   endingTier: EndingTierSchema.optional(),
@@ -287,6 +288,8 @@ export const DatingNovelBookSchema = z.object({
 export type DatingNovelBook = z.infer<typeof DatingNovelBookSchema>;
 
 export interface DatingStoreState {
+  legacyRevealIds?: string[];
+  legacyRevealOwnerId?: string;
   version: 2;
   selectedCharacterId: string;
   chosenPartnerId?: string | null;

@@ -10,6 +10,7 @@ import {
 } from "@/lib/entitlements";
 import { getCharacterById } from "@/lib/dating/characters";
 import { buildDatingIllustrationPrompt } from "@/lib/dating/novelBook";
+import { NOVEL_ILLUSTRATION_ENABLED } from "@/lib/seasonPass";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
 import { uploadNovelIllustrationToStorage } from "@/lib/supabaseServer";
 
@@ -63,6 +64,13 @@ async function loadCharacterReferenceImage(
 }
 
 export async function POST(request: Request) {
+  // 기능이 꺼져 있으면 권한 확인·Gemini 호출 전에 바로 막는다
+  if (!NOVEL_ILLUSTRATION_ENABLED) {
+    return NextResponse.json(
+      { error: "AI 장면 삽화는 준비 중이에요.", code: "FEATURE_DISABLED" },
+      { status: 404 },
+    );
+  }
   try {
     const rate = checkRateLimit(request, {
       bucket: "dating:illustrate",

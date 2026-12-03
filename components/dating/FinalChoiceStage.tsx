@@ -115,7 +115,7 @@ export default function FinalChoiceStage({
                   <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-zinc-950 shadow-2xl">
                     <div className="aspect-[3/4] w-full overflow-hidden">
                       <img
-                        src={chosenChar.portraitUrl}
+                        src={chosenProg?.isRevealed ? chosenChar.portraitUrl : chosenChar.blindPortraitUrl}
                         alt={chosenChar.name}
                         onError={(e) => {
                           e.currentTarget.src = chosenChar.fallbackPortraitUrl;

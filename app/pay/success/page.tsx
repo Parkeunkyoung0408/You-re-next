@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ensureFreshSession } from "@/lib/authClient";
+import { track } from "@/lib/analytics";
+import { SEASON_1_PASS_PRODUCT } from "@/lib/seasonPass";
 
 type State = "confirming" | "done" | "error";
 
@@ -18,11 +20,18 @@ export default function PaySuccessPage() {
 
     void (async () => {
       const params = new URLSearchParams(window.location.search);
+      // 카카오페이는 approval_url?pg_token=… 으로, 토스는 paymentKey·orderId·amount로 돌아온다
+      const pgToken = params.get("pg_token");
       const paymentKey = params.get("paymentKey");
       const orderId = params.get("orderId");
       const amount = Number(params.get("amount"));
 
-      if (!paymentKey || !orderId || !Number.isFinite(amount)) {
+      let body: Record<string, unknown>;
+      if (pgToken) {
+        body = { provider: "kakaopay", pgToken };
+      } else if (paymentKey && orderId && Number.isFinite(amount)) {
+        body = { provider: "toss", paymentKey, orderId, amount };
+      } else {
         setState("error");
         setMessage("결제 정보가 올바르지 않아요.");
         return;
@@ -33,12 +42,20 @@ export default function PaySuccessPage() {
         const res = await fetch("/api/payments/confirm", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ provider: "toss", paymentKey, orderId, amount }),
+          body: JSON.stringify(body),
         });
-        const data = (await res.json()) as { ok?: boolean; error?: string };
+        const data = (await res.json()) as { ok?: boolean; error?: string; orderId?: string };
         if (!res.ok || !data.ok) {
           throw new Error(data.error || "결제 승인에 실패했어요.");
         }
+        // 서버 승인까지 끝난 결제만 매출로 집계 (transaction_id로 GA가 중복 제거)
+        track("purchase", {
+          transaction_id: data.orderId,
+          currency: "KRW",
+          value: SEASON_1_PASS_PRODUCT.priceKrw,
+          payment_type: String(body.provider),
+          items: [{ item_id: SEASON_1_PASS_PRODUCT.code, item_name: SEASON_1_PASS_PRODUCT.name, price: SEASON_1_PASS_PRODUCT.priceKrw, quantity: 1 }],
+        });
         setState("done");
         setTimeout(() => window.location.replace("/play?pass=activated"), 1500);
       } catch (err) {

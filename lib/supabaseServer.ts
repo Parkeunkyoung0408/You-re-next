@@ -1,3 +1,4 @@
+// Server-side Supabase access. API keys go in apikey; only user JWTs use Bearer.
 export interface SupabaseUser {
   id: string;
   email?: string;
@@ -12,14 +13,14 @@ export interface UserEntitlementRecord {
 
 function getSupabaseConfig(): {
   url: string;
-  anonKey: string;
-  serviceRoleKey: string;
+  publishableKey: string;
+  secretKey: string;
 } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || "";
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
-  if (!url || !serviceRoleKey) return null;
-  return { url, anonKey: anonKey || serviceRoleKey, serviceRoleKey };
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || "";
+  const secretKey = process.env.SUPABASE_SECRET_KEY?.trim() || "";
+  if (!url || !publishableKey || !secretKey) return null;
+  return { url, publishableKey, secretKey };
 }
 
 export function isSupabaseConfigured(): boolean {
@@ -56,7 +57,7 @@ export async function getSupabaseUserFromRequest(
   const res = await fetch(`${cfg.url}/auth/v1/user`, {
     method: "GET",
     headers: {
-      apikey: cfg.anonKey,
+      apikey: cfg.publishableKey,
       Authorization: `Bearer ${token}`,
     },
     cache: "no-store",
@@ -79,8 +80,7 @@ export async function fetchUserEntitlement(
     {
       method: "GET",
       headers: {
-        apikey: cfg.serviceRoleKey,
-        Authorization: `Bearer ${cfg.serviceRoleKey}`,
+        apikey: cfg.secretKey,
       },
       cache: "no-store",
     },
@@ -109,8 +109,7 @@ export async function grantSeason1PassEntitlement(params: {
   const res = await fetch(`${cfg.url}/rest/v1/user_entitlements`, {
     method: "POST",
     headers: {
-      apikey: cfg.serviceRoleKey,
-      Authorization: `Bearer ${cfg.serviceRoleKey}`,
+      apikey: cfg.secretKey,
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates,return=representation",
     },
@@ -141,8 +140,7 @@ export async function consumeUserIllustrationCredit(
     {
       method: "POST",
       headers: {
-        apikey: cfg.serviceRoleKey,
-        Authorization: `Bearer ${cfg.serviceRoleKey}`,
+        apikey: cfg.secretKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ p_user_id: userId }),
@@ -159,7 +157,7 @@ export async function recordVerifiedPayment(params: {
   userId: string;
   productCode: string;
   amount: number;
-  provider: "toss" | "portone";
+  provider: "toss" | "portone" | "kakaopay";
   paymentKey: string;
 }): Promise<void> {
   const cfg = getSupabaseConfig();
@@ -170,8 +168,7 @@ export async function recordVerifiedPayment(params: {
   const res = await fetch(`${cfg.url}/rest/v1/payments`, {
     method: "POST",
     headers: {
-      apikey: cfg.serviceRoleKey,
-      Authorization: `Bearer ${cfg.serviceRoleKey}`,
+      apikey: cfg.secretKey,
       "Content-Type": "application/json",
       Prefer: "resolution=ignore-duplicates",
     },
@@ -208,8 +205,7 @@ export async function uploadNovelIllustrationToStorage(params: {
     {
       method: "POST",
       headers: {
-        apikey: cfg.serviceRoleKey,
-        Authorization: `Bearer ${cfg.serviceRoleKey}`,
+        apikey: cfg.secretKey,
         "Content-Type": params.contentType,
         "x-upsert": "true",
       },

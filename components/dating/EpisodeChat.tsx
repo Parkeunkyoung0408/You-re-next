@@ -66,7 +66,7 @@ export default function EpisodeChat({
   const scenario = getEpisodeScenario(character, session.episode);
   const moodMeta = MOOD_SIGNAL_META[moodSignal];
   const isRevealed = Boolean(
-    session.isCharacterRevealed || session.episode > 1,
+    session.isCharacterRevealed,
   );
   const isForcedExit =
     Boolean(session.isForcedExit) || session.endingType === "FORCED_EXIT";

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
 import {
   AnimatedGradientText,
@@ -109,7 +110,7 @@ function withParticle(name: string): string {
 const FAQ_ITEMS = [
   {
     q: "1화는 정말 로그인 없이 바로 해볼 수 있나요?",
-    a: "네. 세 사람 모두와의 1화 블라인드 소개팅(각 6턴), 초반 2턴 속마음, 매칭 성공 시 얼굴 공개와 9:16 결과 카드 저장까지 로그인이나 카드 등록 없이 바로 체험하실 수 있습니다.",
+    a: "네. 세 사람 모두와의 1화 블라인드 소개팅(각 6턴), 초반 2턴 속마음, 9:16 결과 카드 저장은 로그인 없이 체험할 수 있어요. 첫 매칭 상대 한 명의 얼굴은 로그인 후 무료로 공개되며, 다른 상대의 얼굴과 2·3화는 시즌 패스로 열려요.",
   },
   {
     q: "3,900원 시즌 1 올인원 패스는 매달 결제되는 구독인가요?",
@@ -126,6 +127,7 @@ const FAQ_ITEMS = [
 ];
 
 export default function LandingPage() {
+  const voice = useCharacterVoice();
   const [selectedMiniId, setSelectedMiniId] = useState<string | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [novelTab, setNovelTab] = useState<"main" | "pov">("pov");
@@ -147,9 +149,13 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#09090B]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/" className="group flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-xs font-semibold tracking-tight text-white transition group-hover:border-[#fe8fb5]/50">
-              너
-            </span>
+            <img
+              src="/brand/next-is-you-icon.jpg"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-lg object-cover"
+            />
             <div className="leading-tight">
               <span className="text-sm font-semibold tracking-tight text-white">
                 다음은 너
@@ -381,11 +387,11 @@ export default function LandingPage() {
                 말투만 보고 골라보세요
               </h2>
               <p className="text-sm text-zinc-400">
-                세 사람 모두, 1화에서 매칭에 성공해야 얼굴이 담긴 정식
+                첫 매칭 상대 한 명은 로그인 후 무료로, 다른 상대는 패스로 얼굴이 담긴 정식
                 일러스트가 열려요.
               </p>
               <p className="text-xs text-pink-200/80">
-                카드에 마우스를 올리거나 사진을 누르면 그의 단서가 보여요.
+                카드에 마우스를 올리면 단서와 목소리를 만날 수 있어요. 모바일에서는 사진을 눌러 주세요.
               </p>
             </div>
             <Link href="/play" className="ny-secondary !px-4 !py-2.5 !text-xs">
@@ -393,23 +399,31 @@ export default function LandingPage() {
             </Link>
           </div>
 
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={voice.toggle} aria-pressed={voice.enabled && !voice.needsClick} className="rounded-full border border-white/20 px-3 py-2 text-xs text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-pink-300">
+              {voice.needsClick ? "눌러서 목소리 켜기" : voice.enabled ? "목소리 끄기" : "목소리 켜기"}
+            </button>
+            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "캐릭터마다 준비된 한마디를 들어보세요")}</span>
+          </div>
           <div className="grid gap-6 md:grid-cols-3">
             {DATING_CHARACTERS.map((char) => {
               const meta = CAST_VISUAL_META[char.id];
               const peeked = peekedCastId === char.id;
               return (
-                <MagicCard key={char.id} className="flex flex-col">
+                <MagicCard key={char.id} className="flex flex-col" onPointerEnter={(event) => voice.hover(char.id, event.pointerType)} onPointerLeave={() => voice.stop(char.id)}>
                   {/* Blind silhouette → hover/tap reveals the neck-down clue teaser */}
                   <div
                     role="button"
                     tabIndex={0}
                     aria-pressed={peeked}
                     aria-label={`${char.name} 단서 컷 ${peeked ? "닫기" : "보기"}`}
-                    onClick={() => setPeekedCastId(peeked ? null : char.id)}
+                    onClick={() => { setPeekedCastId(peeked ? null : char.id); voice.play(char.id); }}
+                    onBlur={() => voice.stop(char.id)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         setPeekedCastId(peeked ? null : char.id);
+                        voice.play(char.id);
                       }
                     }}
                     className="relative aspect-[4/4.6] w-full cursor-pointer overflow-hidden bg-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fe8fb5]"
@@ -919,7 +933,7 @@ export default function LandingPage() {
                     {[
                       "윤서준 · 백시우 · 강태오 3명 전원 1화 소개팅 (각 6턴)",
                       "초반 2턴 실시간 속마음 미리보기",
-                      "매칭 성공 시 정식 일러스트 얼굴 공개",
+                      "로그인 후 첫 매칭 상대 한 명 무료 공개",
                       "9:16 속마음 결과 카드 저장",
                     ].map((feat) => (
                       <li key={feat} className="flex items-start gap-2.5">
@@ -960,7 +974,7 @@ export default function LandingPage() {
                       시즌 1 전체 해금
                     </span>
                     <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                      런칭 얼리버드 34% 할인
+                      런칭 얼리버드 가격
                     </span>
                   </div>
 
@@ -971,9 +985,6 @@ export default function LandingPage() {
                     <div className="mt-3 flex items-baseline gap-2.5">
                       <span className="text-4xl font-semibold tracking-tight text-white">
                         3,900원
-                      </span>
-                      <span className="text-sm text-zinc-500 line-through">
-                        5,900원
                       </span>
                       <span className="text-xs text-zinc-400">
                         1회 단건 결제

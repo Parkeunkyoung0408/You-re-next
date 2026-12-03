@@ -366,7 +366,7 @@ export function buildEndingEpilogueFallback(params: {
     afterHoursText: `오늘 즐거웠어요. 연인보다는 편하게 안부 묻는 좋은 인연으로 남는 게 더 잘 어울릴 것 같아요. 늘 건강하세요!`,
     afterHoursTime: "오후 10:55",
     epilogueStory:
-      "서로의 결이 완전히 맞닿지는 않았지만 어색하지 않은 담백한 마침표가 찍혔다. 타임리프로 직전 대화를 바꾸거나 새로운 대화를 시도하면 전혀 다른 결말이 열릴지도 모른다.",
+      "서로의 결이 완전히 맞닿지는 않았지만 어색하지 않은 담백한 마침표가 찍혔다. 다시 처음부터 다른 대화를 시도하면 전혀 다른 결말이 열릴지도 모른다.",
   };
 }
 
@@ -498,9 +498,9 @@ export function evaluateFinalChoice(params: {
       (!userWantsNextDate
         ? `다른 인연을 탐색하거나 ${episode}화를 다시 플레이해 블라인드를 열어볼 수 있어요.`
         : branch.endingTier === "SOME"
-          ? `고백 커트라인까지 딱 ${gap}점 차이의 아슬아슬한 썸이었어요! 타임리프로 직전 2턴을 되돌려 확신을 한 마디 더 건네 보세요.`
+          ? `고백 커트라인까지 딱 ${gap}점 차이의 아슬아슬한 썸이었어요! 다시 플레이할 땐 마지막 두 턴에 확신을 한 마디 더 건네 보세요.`
           : gap <= 12
-            ? `커트라인까지 ${gap}점 차이였어요! 타임리프로 직전 턴을 되돌리거나, 취향과 공감을 한 문장 더 보태 보세요.`
+            ? `커트라인까지 ${gap}점 차이였어요! 다시 플레이할 땐 취향과 공감을 한 문장 더 보태 보세요.`
             : `단답을 줄이고 ${scenario.subtitle}에 맞춰 취향·가치관을 적극적으로 공유해 보세요.`)
     : undefined;
 
@@ -653,9 +653,10 @@ export function isSelectableForSeasonFinal(prog?: CharacterProgress): boolean {
   ) {
     return false;
   }
-  // Selectable if revealed (passed EP.01) or reached warm SOME ending on EP.02/03
+  // Matching and portrait access are separate: a locked matched partner is still selectable.
   return Boolean(
     prog.isRevealed ||
+      prog.finalizedResultCard?.matched ||
       prog.isFinalCouple ||
       prog.finalizedResultCard?.endingTier === "SOME",
   );

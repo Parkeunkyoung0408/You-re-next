@@ -28,9 +28,16 @@ export type EntitlementCheckResult =
   | EntitlementCheckSuccess
   | EntitlementCheckDenied;
 
+/**
+ * 유료 기능을 서버에서 막을지.
+ * 운영(production)에서는 Supabase 설정이 빠져도 열지 않는다(fail-closed):
+ * 이때는 로그인할 수 없으므로 유료 기능은 전부 차단된다.
+ * 무료 공개는 PAYWALL_ENFORCEMENT=preview 로 명시해야만 가능하다.
+ */
 export function isPaywallStrict(): boolean {
   if (process.env.PAYWALL_ENFORCEMENT === "preview") return false;
   if (process.env.PAYWALL_ENFORCEMENT === "strict") return true;
+  if (process.env.NODE_ENV === "production") return true;
   return isSupabaseConfigured();
 }
 

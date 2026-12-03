@@ -1,3 +1,4 @@
+import { signMatchResult } from "@/lib/revealServer";
 import { NextResponse } from "next/server";
 import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
@@ -383,7 +384,7 @@ export async function POST(request: Request) {
         updatedMemorySummary: session.memorySummary,
         resultCard: evaluation.resultCard,
       };
-      return NextResponse.json(payload);
+      return NextResponse.json(signMatchResult(payload));
     }
 
     // FR-01: Server-side turn limit enforcement
@@ -413,7 +414,7 @@ export async function POST(request: Request) {
         message: trimmedMessage,
         userWantsNextDate,
       });
-      return NextResponse.json(demoOut);
+      return NextResponse.json(signMatchResult(demoOut));
     }
 
     const nextTurn = session.turn + 1;
@@ -545,7 +546,7 @@ export async function POST(request: Request) {
         turnThought: cleanTurnThought || undefined,
         resultCard: forcedCard,
       };
-      return NextResponse.json(payload);
+      return NextResponse.json(signMatchResult(payload));
     }
 
     // Memory extraction & compact summary merge
@@ -605,7 +606,7 @@ export async function POST(request: Request) {
         turnThought: cleanTurnThought || undefined,
         resultCard: evalOut.resultCard,
       };
-      return NextResponse.json(payload);
+      return NextResponse.json(signMatchResult(payload));
     }
 
     // Branch 3: NORMAL_END (Turn 6 reached)
@@ -652,7 +653,7 @@ export async function POST(request: Request) {
         turnThought: cleanTurnThought || undefined,
         resultCard: evaluation.resultCard,
       };
-      return NextResponse.json(payload);
+      return NextResponse.json(signMatchResult(payload));
     }
 
     const payload: DatingChatResponse = {
@@ -678,7 +679,7 @@ export async function POST(request: Request) {
       resultCard: null,
     };
 
-    return NextResponse.json(payload);
+    return NextResponse.json(signMatchResult(payload));
   } catch (error) {
     console.error("[/api/dating/chat] Error:", error);
     return apiError(error);

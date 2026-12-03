@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
+
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 
 export const metadata: Metadata = {
   title: "다음은 너 (Next Is You) — 블라인드 인터랙티브 소개팅",
@@ -17,6 +20,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#09090B] text-zinc-100 antialiased selection:bg-fuchsia-500/25 selection:text-fuchsia-100">
         {children}
       </body>
+      {GA_MEASUREMENT_ID && <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />}
     </html>
   );
 }

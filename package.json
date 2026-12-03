@@ -7,16 +7,17 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/studio.test.cjs tests/dating.test.cjs"
+    "test": "node --test tests/studio.test.cjs tests/dating.test.cjs tests/supabase.test.cjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
+    "@next/third-parties": "^16.4.6",
     "lucide-react": "^0.511.0",
     "next": "^16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "zod": "^3.24.2",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",

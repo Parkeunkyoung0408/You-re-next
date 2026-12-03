@@ -10,6 +10,8 @@ export interface PassStatus {
   authenticated: boolean;
   hasSeason1Pass: boolean;
   userId: string | null;
+  /** 결제창에 쓸 PG (null이면 결제 미연결) */
+  paymentProvider: "kakaopay" | "toss" | null;
 }
 
 /** 현재 사용자의 시즌 패스 보유 여부. 네트워크 오류 시 null. */
@@ -25,6 +27,10 @@ export async function fetchPassStatus(): Promise<PassStatus | null> {
       authenticated: Boolean(data.authenticated),
       hasSeason1Pass: Boolean(data.hasSeason1Pass),
       userId: data.userId ?? null,
+      paymentProvider:
+        data.paymentProvider === "kakaopay" || data.paymentProvider === "toss"
+          ? data.paymentProvider
+          : null,
     };
   } catch {
     return null;

@@ -50,6 +50,7 @@ export function createInitialDatingStore(): DatingStoreState {
     progressByCharacter[char.id] = createInitialProgress(char.id);
   }
   return {
+    legacyRevealIds: [],
     version: 2,
     selectedCharacterId: DATING_CHARACTERS[0].id,
     chosenPartnerId: null,
@@ -142,6 +143,8 @@ export function loadDatingStore(): DatingStoreState {
         : fallback.selectedCharacterId;
 
     return {
+      legacyRevealIds: parsed.legacyRevealIds ?? DATING_CHARACTERS.filter(c => mergedProgress[c.id]?.isRevealed || parsed.resultArchive?.some(card => card.characterId === c.id && (card.isCharacterRevealed || card.matched))).map(c => c.id),
+      legacyRevealOwnerId: parsed.legacyRevealOwnerId,
       version: 2,
       selectedCharacterId: selectedId,
       chosenPartnerId:
