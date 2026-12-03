@@ -94,7 +94,7 @@ export default function TermsPage() {
               드립니다.
             </li>
             <li>
-              환불 문의: support@nextisyou.kr (영업일 기준 2~3일 이내 처리)
+              환불 문의: hobuin07@gmail.com (영업일 기준 2~3일 이내 처리)
             </li>
           </ul>
         </section>
@@ -113,7 +113,7 @@ export default function TermsPage() {
 
         <div className="border-t border-white/[0.08] pt-6 text-xs text-zinc-500">
           <p>
-            고객문의: support@nextisyou.kr · 사업자등록정보 및
+            고객문의: hobuin07@gmail.com · 사업자등록정보 및
             통신판매업신고번호는 정식 PG 결제 오픈 시 본 영역에 고지됩니다.
           </p>
         </div>
