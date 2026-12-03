@@ -91,7 +91,7 @@ export default function PaySuccessPage() {
             <p className="text-xs leading-relaxed text-zinc-400">{message}</p>
             <p className="text-[11px] leading-relaxed text-zinc-500">
               카드 결제 내역이 남았는데 패스가 열리지 않았다면
-              support@nextisyou.kr 로 주문번호와 함께 알려 주세요. 확인 후
+              hobuin07@gmail.com 로 주문번호와 함께 알려 주세요. 확인 후
               바로 처리해 드릴게요.
             </p>
             <Link href="/play" className="ny-secondary inline-block !text-xs">

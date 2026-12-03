@@ -1124,7 +1124,7 @@ export default function LandingPage() {
 
           <div className="border-t border-white/[0.06] pt-5 text-[11px] leading-relaxed text-zinc-500">
             <p>
-              고객문의: support@nextisyou.kr · 유료 결제(시즌 1 올인원 패스
+              고객문의: hobuin07@gmail.com · 유료 결제(시즌 1 올인원 패스
               3,900원)는 1회 단건 결제이며, 결제일로부터 7일 이내 유료 콘텐츠를
               열람하지 않으셨다면 전액 환불이 가능합니다.
             </p>
