@@ -974,7 +974,7 @@ export default function LandingPage() {
                       시즌 1 전체 해금
                     </span>
                     <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                      런칭 얼리버드 가격
+                      오픈 예정 · 얼리버드 3,900원
                     </span>
                   </div>
 
