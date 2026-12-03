@@ -114,7 +114,7 @@ export default function PrivacyPage() {
             5. 개인정보 보호책임자 및 문의처
           </h2>
           <p className="text-zinc-400">
-            개인정보 열람·정정·삭제 요청 및 문의는 hobuin07@gmail.com로
+            개인정보 열람·정정·삭제 요청 및 문의는 hobuin07@gmail.com으로
             연락해 주시면 신속히 답변드리겠습니다.
           </p>
         </section>
