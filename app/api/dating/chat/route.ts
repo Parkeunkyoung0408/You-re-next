@@ -81,7 +81,7 @@ const geminiDatingTurnSchema: Schema = {
     extractedMemory: {
       type: Type.STRING,
       description:
-        "다음 화에서 기억하고 써먹을 유저의 취향·습관·가치관 단서 한 문장. 특별한 단서가 없으면 빈 문자열.",
+        "다음 화에서 기억하고 써먹을 상대의 취향·습관·가치관 단서 한 문장. 캐릭터가 그날 밤 떠올리는 웹소설 지문처럼 과거형으로(예: \"말차라떼는 덜 달게 마신다고 했다.\"). '유저', '~함/~보임' 보고서체, '/' 기호 금지. 특별한 단서가 없으면 빈 문자열.",
     },
     innerThought: {
       type: Type.STRING,

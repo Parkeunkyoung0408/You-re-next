@@ -241,6 +241,17 @@ export default function DatingApp() {
         loaded.selectedCharacterId = charParam;
       }
 
+      if (params.get("waitlist") === "return") {
+        const progress = loaded.progressByCharacter[loaded.selectedCharacterId];
+        if (progress?.finalizedResultCard) {
+          setShowResultModal(true);
+          if (progress.activeSession) setView("chat");
+        }
+        params.delete("waitlist");
+        const query = params.toString();
+        window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+      }
+
       // 로그인 메일 링크 / 결제 완료 후 돌아온 경우
       const passParam = params.get("pass");
       if (passParam === "activated") {
@@ -1212,7 +1223,7 @@ export default function DatingApp() {
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500">
-                대화로 설렘을 확인하고, 매칭으로 얼굴을 여는 블라인드 소개팅
+                얼굴 없이 시작하는 블라인드 소개팅
               </p>
             </div>
           </button>
@@ -1520,6 +1531,8 @@ export default function DatingApp() {
 
       {passModal && (
         <SeasonPassModal
+          characterId={passModal.blocked?.characterId ?? store.selectedCharacterId}
+          episode={passModal.blocked?.episode}
           characterName={
             passModal.blocked
               ? getCharacterById(passModal.blocked.characterId)?.name

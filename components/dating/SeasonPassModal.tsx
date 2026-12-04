@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import WaitlistLink from "@/components/waitlist/WaitlistLink";
 import { ShimmerButton } from "@/components/ui/magic-ui";
 import {
   getSignedInEmail,
@@ -21,6 +22,8 @@ import { isTossConfigured, requestSeasonPassPayment } from "@/lib/tossClient";
 interface SeasonPassModalProps {
   /** 어떤 상대와의 2화를 열려다 막혔는지 (문구용) */
   characterName?: string;
+  characterId?: string;
+  episode?: number;
   onClose: () => void;
   /** 이미 패스가 있는 것으로 확인되면 호출 (막혔던 동작을 다시 시도) */
   onAlreadyOwned?: () => void;
@@ -37,6 +40,8 @@ type Step ="loading" | "login" | "pay" | "owned" | "error";
 
 export default function SeasonPassModal({
   characterName,
+  characterId,
+  episode,
   onClose,
   onAlreadyOwned,
 }: SeasonPassModalProps) {
@@ -44,6 +49,7 @@ export default function SeasonPassModal({
   const [status, setStatus] = useState<PassStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,6 +58,8 @@ export default function SeasonPassModal({
       if (cancelled) return;
       setStatus(s);
       track("paywall_view", {
+        character_id: characterId,
+        episode,
         state: !s ? "error" : s.hasSeason1Pass ? "owned" : !s.authenticated ? "login" : "pay",
       });
       if (!s) {
@@ -68,7 +76,7 @@ export default function SeasonPassModal({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [characterId, episode]);
 
   function handleLogin() {
     setBusy(true);
@@ -82,7 +90,7 @@ export default function SeasonPassModal({
   }
 
   async function handlePay() {
-    if (!status?.userId) return;
+    if (!status?.userId || !agreed) return;
     setBusy(true);
     setMessage("");
     track("begin_checkout", {
@@ -165,7 +173,7 @@ export default function SeasonPassModal({
                 {SEASON_1_PASS_PRODUCT.priceKrw.toLocaleString()}원
               </span>
               <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                런칭 얼리버드
+                시즌 1 패스
               </span>
               <span className="text-xs text-zinc-400">1회 결제 · 구독 아님</span>
             </div>
@@ -204,7 +212,7 @@ export default function SeasonPassModal({
             </div>
           )}
 
-          {step === "login" && (
+          {step === "login" && payReady && (
             <div className="space-y-3">
               {!authReady ? (
                 <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3.5 py-2.5 text-xs text-amber-100">
@@ -232,16 +240,41 @@ export default function SeasonPassModal({
             </div>
           )}
 
-          {step === "pay" && (
+          {(step === "login" || step === "pay") && !payReady && (
             <div className="space-y-3">
-              {!payReady ? (
-                <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3.5 py-2.5 text-xs text-amber-100">
-                  결제는 정식 오픈 시 열려요. 조금만 기다려 주세요.
-                </p>
-              ) : (
+              <p className="text-sm text-zinc-300">다음 만남, 곧 열려요. 카카오톡 채널에서 시즌 패스 오픈 소식을 받아보세요.</p>
+              <WaitlistLink source="episode2_paywall" characterId={characterId} episode={episode} />
+              <p className="text-center text-xs text-zinc-500">아직 결제는 열리지 않았어요. 알림 신청으로 결제되지 않아요.</p>
+            </div>
+          )}
+
+          {step === "pay" && payReady && (
+            <div className="space-y-3">
+                <>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-left text-xs leading-relaxed text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    disabled={busy}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-rose-400"
+                  />
+                  <span>
+                    <span className="font-semibold text-rose-200">[필수]</span>{" "}
+                    <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-white">
+                      이용약관 및 환불 규정
+                    </Link>
+                    ,{" "}
+                    <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-white">
+                      개인정보처리방침
+                    </Link>
+                    에 동의하며, 유료 콘텐츠를 열람하면 청약철회가 제한되는 것을
+                    확인했습니다.
+                  </span>
+                </label>
                 <ShimmerButton
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !agreed}
                   onClick={() => void handlePay()}
                   className="w-full !py-3.5 !text-sm !font-semibold"
                 >
@@ -249,7 +282,7 @@ export default function SeasonPassModal({
                     ? "결제창 여는 중…"
                     : `${status?.paymentProvider === "kakaopay" ? "카카오페이로 " : ""}${SEASON_1_PASS_PRODUCT.priceKrw.toLocaleString()}원 결제하기`}
                 </ShimmerButton>
-              )}
+                </>
               <p className="text-center text-[11px] text-zinc-500">
                 {getSignedInEmail() ?? "로그인됨"} ·{" "}
                 <button

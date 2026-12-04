@@ -61,7 +61,7 @@ export default function TermsPage() {
             </li>
             <li>
               <strong className="text-zinc-200">
-                시즌 1 올인원 패스 (단건 3,900원 · 런칭 얼리버드 가격)
+                시즌 1 올인원 패스 (단건 3,900원)
               </strong>
               : 2·3화 대면 데이트, 전 턴 실시간 속마음 무제한, 미선택 캐릭터
               올루트 및 환승 분기, 둘만의 4챕터 로맨스 웹소설(HTML 소장 포함)을

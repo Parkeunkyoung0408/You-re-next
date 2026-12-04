@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-white">
             개인정보처리방침
           </h1>
-          <p className="text-xs text-zinc-500">시행일: 2026년 12월 1일</p>
+          <p className="text-xs text-zinc-500">시행일: 2026년 12월 4일</p>
         </div>
 
         <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">
@@ -77,6 +77,12 @@ export default function PrivacyPage() {
             사용됩니다. 회원 탈퇴 시 지체 없이 파기하되, 전자상거래법에 따른
             대금결제 및 재화 공급 기록은 5년간 보관합니다.
           </p>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">
+          <h2 className="text-base font-semibold text-white">카카오톡 채널 오픈 소식 (선택)</h2>
+          <p className="text-zinc-400">오픈 소식 버튼은 카카오톡 채널로 연결됩니다. 이를 위해 사이트에서 추가 로그인이나 신청 정보 입력을 요구하지 않으며, 채널 친구 여부를 조회하거나 회원별 알림 신청 기록을 새로 저장하지 않습니다. 버튼 클릭 통계는 서비스 이용 통계에 포함될 수 있습니다.</p>
+          <p className="text-zinc-400">채널 추가는 선택이며, 추가하지 않아도 무료 체험을 이용할 수 있습니다. 채널 추가 및 메시지 수신은 카카오 서비스에서 관리되며, 채널을 차단하면 채널 메시지 수신을 중단할 수 있습니다.</p>
         </section>
 
         <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">

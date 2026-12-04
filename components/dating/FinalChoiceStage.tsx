@@ -1,5 +1,6 @@
 "use client";
 
+import { toNovelMemory } from "@/lib/dating/memoryText";
 import { useState } from "react";
 import {
   DATING_CHARACTERS,
@@ -18,6 +19,7 @@ import {
   ShimmerButton,
   ShineBorder,
 } from "@/components/ui/magic-ui";
+import { CoupleSpaceCard } from "@/components/landing/CoupleSpaceTeaser";
 import type {
   CharacterProgress,
   EpisodeNumber,
@@ -66,223 +68,146 @@ export default function FinalChoiceStage({
       chosenChar && nextEp ? getEpisodeScenario(chosenChar, nextEp) : null;
 
     return (
-      <BlurFade className="mx-auto max-w-4xl space-y-6">
-        <section className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-zinc-950/85 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
-          <BorderBeam
-            size={240}
-            duration={12}
-            colorFrom="#ffaa40"
-            colorTo="#9c40ff"
-          />
-
-          <div className="relative z-10 space-y-6">
-            {/* Top Header */}
-            <div className="space-y-3 text-center">
-              <span
-                className={`inline-block rounded-full border px-4 py-1 font-mono text-[11px] font-semibold tracking-wider ${
-                  chosenChar
-                    ? "border-[#fe8fb5]/40 bg-[#fe8fb5]/15 text-pink-200"
-                    : "border-white/15 bg-white/[0.06] text-zinc-200"
-                }`}
-              >
-                {chosenChar
-                  ? "FINAL CHOICE · 대면 데이트 파트너 선택 완료"
-                  : `SOLO ENDING · ${seasonFinalResult.endingTitle}`}
-              </span>
-              <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                {chosenChar ? (
-                  <>
-                    당신의 선택은,{" "}
-                    <AnimatedGradientText>
-                      {chosenChar.name}
-                    </AnimatedGradientText>
-                  </>
-                ) : (
-                  "이번 시즌, 나만의 계절"
-                )}
-              </h1>
-              <p className="text-sm text-zinc-400">
-                {chosenChar
-                  ? `이제 ${chosenChar.name}과(와) 블라인드를 넘어 2화·3화 대면 데이트를 이어가세요.`
-                  : seasonFinalResult.endingSubtitle}
-              </p>
-            </div>
-
-            {/* Chosen Partner Spotlight */}
-            <div className="grid gap-6 md:grid-cols-12">
-              {chosenChar && (
-                <div className="md:col-span-5">
-                  <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-zinc-950 shadow-2xl">
-                    <div className="aspect-[3/4] w-full overflow-hidden">
-                      <img
-                        src={chosenProg?.isRevealed ? chosenChar.portraitUrl : chosenChar.blindPortraitUrl}
-                        alt={chosenChar.name}
-                        onError={(e) => {
-                          e.currentTarget.src = chosenChar.fallbackPortraitUrl;
-                        }}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    </div>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent" />
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <p className="text-2xl font-semibold tracking-tight text-white">
-                        {chosenChar.name}
-                      </p>
-                      <p className="text-xs text-zinc-300">
-                        {chosenChar.age}세 · {chosenChar.job} · {chosenChar.mbti}
-                      </p>
-                    </div>
+      <BlurFade className="mx-auto max-w-4xl">
+        <section className="relative py-4 sm:py-8">
+          <div className="grid items-center gap-8 md:grid-cols-12">
+            {/* 선택한 상대 */}
+            {chosenChar && (
+              <div className="md:col-span-5">
+                <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-zinc-950">
+                  <div className="aspect-[4/3] md:aspect-[3/4] w-full overflow-hidden">
+                    <img
+                      src={chosenProg?.isRevealed ? chosenChar.portraitUrl : chosenChar.blindPortraitUrl}
+                      alt={chosenChar.name}
+                      onError={(e) => {
+                        e.currentTarget.src = chosenChar.fallbackPortraitUrl;
+                      }}
+                      className="h-full w-full object-cover object-top"
+                    />
                   </div>
-                </div>
-              )}
-
-              <div
-                className={`flex flex-col justify-between space-y-4 ${
-                  chosenChar ? "md:col-span-7" : "md:col-span-12"
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="rounded-2xl border border-white/[0.1] bg-white/[0.03] p-5">
-                    <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#fe8fb5]">
-                      {chosenChar
-                        ? `${chosenChar.name}의 한 마디`
-                        : "SEASON FINALE NOTE"}
-                    </p>
-                    <p className="mt-2 text-lg font-medium leading-relaxed text-white">
-                      “{seasonFinalResult.finalSpeech}”
-                    </p>
-                  </div>
-
-                  {chosenChar && nextEp && nextScenario ? (
-                    <div className="rounded-2xl border border-white/[0.08] bg-black/50 p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-md border border-white/[0.12] bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-200">
-                          NEXT · EP.0{nextEp} [{nextScenario.stageTag}]
-                        </span>
-                        <span className="text-[11px] text-zinc-500">
-                          {nextScenario.timeAndWeather}
-                        </span>
-                      </div>
-                      <h2 className="mt-2 text-xl font-semibold tracking-tight text-white">
-                        {nextScenario.title}
-                      </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                        {nextScenario.missionSummary}
-                      </p>
-                      {chosenProg?.memorySummary && (
-                        <p className="mt-3 rounded-xl border border-[#fe8fb5]/20 bg-[#fe8fb5]/[0.05] px-3 py-2 text-[11px] text-zinc-300">
-                          <span className="font-semibold text-[#fe8fb5]">
-                            1화에서 이어지는 기억:{" "}
-                          </span>
-                          {chosenProg.memorySummary}
-                        </p>
-                      )}
-                    </div>
-                  ) : !chosenChar ? (
-                    <div className="rounded-2xl border border-white/[0.08] bg-black/50 p-5">
-                      <p className="font-mono text-[10px] font-semibold tracking-wider text-amber-300">
-                        EPILOGUE · 나만의 계절
-                      </p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                        {seasonFinalResult.epilogue.epilogueStory}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="space-y-2.5 pt-1">
-                  {chosenChar && nextEp && nextScenario ? (
-                    <ShimmerButton
-                      type="button"
-                      disabled={loadingEpisode}
-                      onClick={() => onContinueWithChosen(chosenChar.id, nextEp)}
-                      className="w-full py-4 text-sm"
-                    >
-                      {loadingEpisode
-                        ? `EP.0${nextEp} 기억 연결 중...`
-                        : `EP.0${nextEp} [${nextScenario.stageTag}] 「${nextScenario.title}」 대화 이어가기`}
-                    </ShimmerButton>
-                  ) : (
-                    <ShimmerButton
-                      type="button"
-                      onClick={onStartNewSeason}
-                      className="w-full py-3.5 text-sm"
-                    >
-                      새 시즌 시작하기 (엔딩 도감 유지)
-                    </ShimmerButton>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={onBackToLobby}
-                      className="ny-secondary py-2.5 text-xs"
-                    >
-                      로비로 돌아가기
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onGoToArchive}
-                      className="ny-secondary py-2.5 text-xs"
-                    >
-                      엔딩 도감 보기
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Unchosen Characters' Final Inner Thoughts */}
-            {seasonFinalResult.unchosenReactions.length > 0 && (
-              <div className="space-y-3 border-t border-white/[0.08] pt-5">
-                <p className="font-mono text-[11px] font-semibold tracking-wider text-zinc-400">
-                  UNCHOSEN · 선택받지 못한 인연들의 마지막 속마음
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {seasonFinalResult.unchosenReactions.map((reaction) => {
-                    const c = getCharacterById(reaction.characterId);
-                    return (
-                      <div
-                        key={reaction.characterId}
-                        className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-black/45 p-3.5"
-                      >
-                        {c && (
-                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/[0.12] bg-zinc-900">
-                            <img
-                              src={
-                                reaction.wasRevealed
-                                  ? c.portraitUrl
-                                  : c.blindPortraitUrl
-                              }
-                              alt={c.name}
-                              onError={(e) => {
-                                e.currentTarget.src = c.fallbackPortraitUrl;
-                              }}
-                              className={`h-full w-full object-cover object-top ${
-                                reaction.wasRevealed
-                                  ? "grayscale-[35%]"
-                                  : "scale-110 brightness-95"
-                              }`}
-                            />
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-zinc-200">
-                            {reaction.characterName}
-                          </p>
-                          <p className="mt-1 text-xs italic leading-relaxed text-zinc-400">
-                            “{reaction.line}”
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent" />
+                  <p className="absolute bottom-4 left-4 text-xs text-zinc-300">
+                    {chosenChar.age}세 · {chosenChar.job}
+                  </p>
                 </div>
               </div>
             )}
+
+            {/* 한 마디 → 다음 회차 → 버튼 */}
+            <div className={`space-y-7 ${chosenChar ? "md:col-span-7" : "md:col-span-12 text-center"}`}>
+              <div className="space-y-3">
+                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                  {chosenChar ? (
+                    <>
+                      당신의 선택은,{" "}
+                      <AnimatedGradientText>{chosenChar.name}</AnimatedGradientText>
+                    </>
+                  ) : (
+                    "이번 시즌, 나만의 계절"
+                  )}
+                </h1>
+                <p className="text-base italic leading-relaxed text-pink-100 sm:text-lg">
+                  “{seasonFinalResult.finalSpeech}”
+                </p>
+                {!chosenChar && (
+                  <p className="text-sm leading-relaxed text-zinc-400">
+                    {seasonFinalResult.epilogue.epilogueStory}
+                  </p>
+                )}
+              </div>
+
+              {chosenChar && nextEp && nextScenario && (
+                <div className="border-l-2 border-[#fe8fb5]/60 pl-4">
+                  <p className="text-[11px] text-zinc-500">
+                    다음 · {nextEp}화 {nextScenario.stageTag} · {nextScenario.timeAndWeather}
+                  </p>
+                  <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">
+                    {nextScenario.title}
+                  </h2>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                {chosenChar && nextEp && nextScenario ? (
+                  <ShimmerButton
+                    type="button"
+                    disabled={loadingEpisode}
+                    onClick={() => onContinueWithChosen(chosenChar.id, nextEp)}
+                    className="w-full py-4 text-sm !font-semibold"
+                  >
+                    {loadingEpisode ? "기억을 잇는 중…" : `${nextEp}화 만나러 가기`}
+                  </ShimmerButton>
+                ) : (
+                  <ShimmerButton
+                    type="button"
+                    onClick={onStartNewSeason}
+                    className="w-full py-3.5 text-sm"
+                  >
+                    새 시즌 시작하기
+                  </ShimmerButton>
+                )}
+                <div className={`flex gap-4 text-xs text-zinc-500 ${chosenChar ? "" : "justify-center"}`}>
+                  <button type="button" onClick={onBackToLobby} className="underline-offset-4 hover:text-white hover:underline">
+                    로비로
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={onGoToArchive} className="underline-offset-4 hover:text-white hover:underline">
+                    엔딩 도감
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {/* 고르지 않은 사람들의 마지막 속마음 */}
+          {seasonFinalResult.unchosenReactions.length > 0 && (
+            <div className="mt-10 space-y-3 border-t border-white/[0.08] pt-6">
+              <p className="text-xs font-semibold text-zinc-400">
+                남겨진 사람들의 마지막 속마음
+              </p>
+              <div className={`grid gap-3 ${seasonFinalResult.unchosenReactions.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                {seasonFinalResult.unchosenReactions.map((reaction) => {
+                  const c = getCharacterById(reaction.characterId);
+                  return (
+                    <div
+                      key={reaction.characterId}
+                      className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-black/45 p-3.5"
+                    >
+                      {c && (
+                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/[0.12] bg-zinc-900">
+                          <img
+                            src={reaction.wasRevealed ? c.portraitUrl : c.blindPortraitUrl}
+                            alt={c.name}
+                            onError={(e) => {
+                              e.currentTarget.src = c.fallbackPortraitUrl;
+                            }}
+                            className={`h-full w-full object-cover object-top ${
+                              reaction.wasRevealed ? "grayscale-[35%]" : "scale-110 brightness-95"
+                            }`}
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-zinc-200">
+                          {reaction.characterName}
+                        </p>
+                        <p className="mt-1 text-xs italic leading-relaxed text-zinc-400">
+                          “{reaction.line}”
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
+
+        {chosenChar && (
+          <div className="mt-6">
+            <CoupleSpaceCard characterId={chosenChar.id} characterName={chosenChar.name} />
+          </div>
+        )}
       </BlurFade>
     );
   }
@@ -438,12 +363,12 @@ export default function FinalChoiceStage({
                     “{getFinalChoiceAppealLine(char, prog)}”
                   </p>
 
-                  {prog?.memorySummary && (
+                  {toNovelMemory(prog?.memorySummary) && (
                     <div className="text-[11px] leading-relaxed text-zinc-400">
                       <span className="font-semibold text-zinc-200">
-                        1화에서 기억한 나:{" "}
+                        그가 기억하는 나 —{" "}
                       </span>
-                      {prog.memorySummary}
+                      {toNovelMemory(prog?.memorySummary)}
                     </div>
                   )}
 
