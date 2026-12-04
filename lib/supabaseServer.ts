@@ -2,6 +2,7 @@
 export interface SupabaseUser {
   id: string;
   email?: string;
+  kakaoId?: string;
 }
 
 export interface UserEntitlementRecord {
@@ -64,9 +65,11 @@ export async function getSupabaseUserFromRequest(
   });
 
   if (!res.ok) return null;
-  const data = (await res.json()) as { id?: string; email?: string };
+  const data = (await res.json()) as { id?: string; email?: string; identities?: { provider: string; id?: string; identity_data?: { sub?: string; provider_id?: string } }[] };
   if (!data?.id) return null;
-  return { id: data.id, email: data.email };
+  const identity = data.identities?.find((item) => item.provider === "kakao");
+  const kakaoId = identity?.identity_data?.sub ?? identity?.identity_data?.provider_id ?? identity?.id;
+  return { id: data.id, email: data.email, ...(kakaoId ? { kakaoId: String(kakaoId) } : {}) };
 }
 
 export async function fetchUserEntitlement(

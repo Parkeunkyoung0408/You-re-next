@@ -552,31 +552,38 @@ function buildDemoSuggestedReplies(
   ];
 }
 
+/** 마지막 글자 받침 유무로 조사 선택 (한글이 아니면 받침 없음으로 본다) */
+function josa(word: string, batchim: string, noBatchim: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return noBatchim;
+  return code % 28 === 0 ? noBatchim : batchim;
+}
+
 function extractDemoMemory(message: string, episode: EpisodeNumber): string {
   const drinkMatch = message.match(
     /(따뜻한\s*말차라떼|아이스\s*말차라떼|말차라떼|아이스\s*아메리카노|아메리카노|바닐라라떼|카페라떼|라떼|밀크티|얼그레이|허브티|에이드|와인|화이트\s*와인|레드\s*와인|하이볼|칵테일|드립\s*커피|디카페인|콜드브루)/,
   );
   if (drinkMatch?.[1]) {
-    return `[${episode}화] ${drinkMatch[1]} 취향을 좋아함.`;
+    return `[${episode}화] ${drinkMatch[1]}${josa(drinkMatch[1], "을", "를")} 좋아한다고 했다.`;
   }
 
   const hobbyMatch = message.match(
     /(산책|전시회|전시|카페\s*투어|독서|영화|재즈|LP|음악|요리|사진|여행|러닝|필라테스|베이킹|드라이브|고양이|강아지)/,
   );
   if (hobbyMatch?.[1]) {
-    return `[${episode}화] 여유 시간에 ${hobbyMatch[1]}을 즐기는 편임.`;
+    return `[${episode}화] 쉬는 날엔 ${hobbyMatch[1]}${josa(hobbyMatch[1], "을", "를")} 즐긴다고 했다.`;
   }
 
   const loveMatch = message.match(
     /(솔직한\s*사람|다정한\s*사람|잘\s*들어주는|티키타카|편안한\s*연애|자주\s*연락|표현해\s*주는|유머|배려)/,
   );
   if (loveMatch?.[1]) {
-    return `[${episode}화] 연애에서 '${loveMatch[1]}' 포인트를 중요하게 여김.`;
+    return `[${episode}화] 연애에선 '${loveMatch[1]}'${josa(loveMatch[1], "이", "가")} 제일 중요하다고 했다.`;
   }
 
   if (message.length >= 16 && !/^(네|아니요|글쎄)/.test(message)) {
     const snippet = message.slice(0, 38).replace(/[.?!]+$/, "");
-    return `[${episode}화] "${snippet}"라고 솔직하게 공유함.`;
+    return `[${episode}화] "${snippet}" 하고, 숨기지 않고 말해 주었다.`;
   }
 
   return "";

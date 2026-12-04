@@ -2,49 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import HeroMiniChat from "@/components/landing/HeroMiniChat";
+import { CoupleSpaceSection } from "@/components/landing/CoupleSpaceTeaser";
+import WaitlistLink from "@/components/waitlist/WaitlistLink";
 import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
 import {
   AnimatedGradientText,
   BlurFade,
-  BorderBeam,
   MagicCard,
   ShimmerButton,
   ShineBorder,
 } from "@/components/ui/magic-ui";
-
-interface MiniReplyOption {
-  id: string;
-  label: string;
-  userText: string;
-  action: string;
-  reply: string;
-  thought: string;
-  deltaLabel: string;
-}
-
-const HERO_MINI_OPTIONS: MiniReplyOption[] = [
-  {
-    id: "tease",
-    label: "살짝 장난치기",
-    userText: "목소리 톤이 너무 차분해서 오히려 제가 긴장되는데요?",
-    action: "(컵받침을 만지작거리다 살짝 웃음을 터뜨린다)",
-    reply:
-      "어, 잠깐만요. 방금 그 말 좀 반칙 아닌가요? 저 사실 지금 안 긴장한 척하느라 엄청 애쓰고 있었는데.",
-    thought: "아 큰일났다, 목소리만 듣는데도 귀까지 빨개진 것 같아…",
-    deltaLabel: "설렘 +11",
-  },
-  {
-    id: "direct",
-    label: "은근히 직진하기",
-    userText: "건축 디자이너라면서요. 오늘 여기 조명 점수보다 저랑 대화 점수가 더 궁금해요.",
-    action: "(잠깐 말문이 막힌 듯 숨을 삼키더니 목소리가 한 톤 낮아진다)",
-    reply:
-      "…방금 그 질문, 저 진지하게 대답해도 돼요? 여기 조명보다 지금 테이블 너머 목소리가 훨씬 더 신경 쓰여요.",
-    thought: "첫 만남부터 이렇게 훅 들어오시면 내가 어떻게 버텨요.",
-    deltaLabel: "설렘 +14",
-  },
-];
 
 const CAST_VISUAL_META: Record<
   string,
@@ -128,14 +97,11 @@ const FAQ_ITEMS = [
 
 export default function LandingPage() {
   const voice = useCharacterVoice();
-  const [selectedMiniId, setSelectedMiniId] = useState<string | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [novelTab, setNovelTab] = useState<"main" | "pov">("pov");
   /** 모바일에서 탭으로 티저(단서 컷)를 열어 둔 출연진 카드 */
   const [peekedCastId, setPeekedCastId] = useState<string | null>(null);
 
-  const activeMini =
-    HERO_MINI_OPTIONS.find((opt) => opt.id === selectedMiniId) ?? null;
 
   return (
     <div className="ny-app relative min-h-screen overflow-x-clip text-zinc-100">
@@ -195,180 +161,103 @@ export default function LandingPage() {
 
       <main className="relative z-10">
         {/* 1. HERO — Mobile-First Emotional Copy + Live 1-Turn Mini Blind Date */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-14">
+        <section className="relative isolate overflow-hidden">
+          <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-14">
           <BlurFade>
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
               {/* Left: Focused Editorial Copy (Compact on mobile so preview sits high) */}
               <div className="space-y-6 lg:col-span-6">
-                <p className="inline-flex items-center gap-2 rounded-full border border-[#fe8fb5]/25 bg-[#fe8fb5]/[0.07] px-3.5 py-1 text-xs font-medium text-pink-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#fe8fb5]" />
-                  시즌 1 · 블라인드 소개팅
-                </p>
-
-                <div className="space-y-4">
-                  <h1 className="text-3xl font-semibold leading-[1.2] tracking-tight text-white sm:text-5xl">
-                    얼굴은 매칭 후에 열립니다.
+                <div className="space-y-5">
+                  <h1 className="text-3xl font-semibold leading-[1.25] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.6)] sm:text-5xl">
+                    얼굴도 모르는데,
                     <br />
-                    먼저{" "}
-                    <AnimatedGradientText>
-                      6턴의 대화로 설레어
-                    </AnimatedGradientText>{" "}
-                    보세요.
+                    자꾸{" "}
+                    <AnimatedGradientText>다음 말이 기다려졌다.</AnimatedGradientText>
                   </h1>
-                  <p className="max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
-                    외모부터 고르는 뻔한 챗봇 대신, 가림막 너머의 말투와
-                    티키타카만으로 상대를 알아가는 5분 블라인드 소개팅. 서로
-                    「다음에도 너」를 선택하는 순간, 비로소 얼굴이 공개됩니다.
+                  <p className="max-w-lg text-sm leading-relaxed text-zinc-300 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:text-base">
+                    서로 『다음은 너』를 선택한 순간,
+                    <br />
+                    그의 얼굴이 드러났다.
+                  </p>
+                  <p className="text-base font-medium italic text-pink-200 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:text-lg">
+                    ……얼굴까지 이러면 반칙이잖아.
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-1">
-                  <Link href="/play" className="inline-block w-full sm:w-auto">
-                    <ShimmerButton
-                      type="button"
-                      className="w-full !px-7 !py-3.5 !text-sm !font-semibold sm:w-auto"
-                    >
-                      블라인드 소개팅 시작하기
-                    </ShimmerButton>
+                  <Link
+                    href="/play"
+                    className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#fe8fb5] to-[#b07cff] px-8 py-4 text-base font-bold text-[#1a0b14] shadow-[0_10px_36px_-8px_rgba(254,143,181,0.65)] ring-1 ring-white/30 transition hover:-translate-y-0.5 hover:shadow-[0_14px_44px_-8px_rgba(254,143,181,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto"
+                  >
+                    블라인드 소개팅 시작하기
+                    <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                      →
+                    </span>
                   </Link>
                   <p className="text-xs text-zinc-500">
-                    로그인·카드 등록 없이 세 사람과의 첫 만남(1화)을 바로
-                    시작할 수 있어요.
+                    로그인 없이, 1화는 무료예요.
                   </p>
                 </div>
               </div>
 
               {/* Right: Interactive 1-Turn Mini Demo (NO Face Spoiler, Crisp Webtoon Teaser) */}
-              <div className="lg:col-span-6">
-                <div className="relative overflow-hidden rounded-3xl border border-white/[0.12] bg-[#0D0D12] shadow-2xl">
-                  <BorderBeam
-                    size={220}
-                    duration={12}
-                    colorFrom="#ffaa40"
-                    colorTo="#fe8fb5"
+              <div className="relative lg:col-span-6">
+                {/* 채팅창 뒤 영상: 유리 파티션 너머에 서준이 앉아 있는 느낌. 턱 위·제미나이 로고가 보이지 않게 잘라 둔 루프 */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-6 -inset-y-10 overflow-hidden rounded-[2rem] [mask-image:radial-gradient(ellipse_closest-side_at_center,black_62%,transparent_100%)] sm:-inset-x-12 sm:-inset-y-16"
+                >
+                  <video
+                    className="h-full w-full object-cover object-center motion-reduce:hidden"
+                    poster="/hero/seojun-breathing-poster.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                  >
+                    <source src="/hero/seojun-breathing.mp4" type="video/mp4" />
+                  </video>
+                  {/* 동작 줄이기 설정 사용자에게만 정지 이미지 (영상 뒤에 겹쳐 잔상이 생기지 않게 평소엔 숨김) */}
+                  <img
+                    src="/hero/seojun-breathing-poster.jpg"
+                    alt=""
+                    className="hidden h-full w-full object-cover object-center motion-reduce:block"
+                  />
+                  <div className="absolute inset-0 bg-[#09090b]/15" />
+                </div>
+
+                <div className="relative overflow-hidden rounded-3xl border-[3px] border-zinc-950/90 bg-transparent shadow-2xl ring-1 ring-white/20 break-keep">
+                  {/* 가림막: 투명 유리 파티션. 뒤의 서준이 그대로 비치고, 유리임을 알 수 있게 비스듬한 빛 반사만 얹는다 */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.10)_0%,transparent_28%,transparent_62%,rgba(255,255,255,0.05)_78%,transparent_90%)]"
                   />
 
-                  {/* Top Art Teaser Strip (Neck-down hands/tie/blueprint — proves art quality without spoiling face) */}
-                  <div className="relative h-52 w-full overflow-hidden bg-zinc-950 sm:h-60">
-                    <img
-                      src="/characters/seojun_teaser.webp"
-                      alt="윤서준 블라인드 티저 — 셔츠와 도면 위 손"
-                      className="h-full w-full object-cover object-center transition duration-700"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0D12] via-[#0D0D12]/35 to-black/35" />
-
-                    <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-medium text-zinc-100 backdrop-blur-md">
+                  <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.1] bg-gradient-to-b from-black/60 to-black/20 px-5 py-4 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)] sm:px-6">
+                    <div className="min-w-0">
+                      <p className="text-base font-semibold text-white">
+                        윤서준
+                        <span className="ml-2 text-xs font-normal text-zinc-300">
+                          29세 · 공간 건축 디자이너
+                        </span>
+                      </p>
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
                         <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
                         얼굴 비공개 · 매칭 시 공개
-                      </span>
-                      <span className="rounded-full border border-white/10 bg-black/55 px-2.5 py-1 text-[11px] text-zinc-300 backdrop-blur-md">
-                        1화 미리 체험
-                      </span>
-                    </div>
-
-                    <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
-                      <div>
-                        <p className="text-base font-semibold text-white">
-                          윤서준
-                          <span className="ml-2 text-xs font-normal text-zinc-300">
-                            29세 · 공간 건축 디자이너
-                          </span>
-                        </p>
-                        <p className="mt-0.5 text-xs text-zinc-400">
-                          비 오는 날 성수동 로스터리 카페 · 잔잔한 저음과 우디 향
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mini Live Conversation Area */}
-                  <div className="space-y-3.5 p-5 sm:p-6">
-                    {/* Opening line */}
-                    <div className="rounded-2xl rounded-tl-sm border border-white/[0.08] bg-zinc-900/90 px-4 py-3 text-xs leading-relaxed text-zinc-200 sm:text-[13px]">
-                      <p className="mb-1 text-[11px] italic text-zinc-400">
-                        (가림막 너머로 잔을 내려놓는 소리가 들린다)
                       </p>
-                      안녕하세요. 얼굴 못 보고 얘기하는 거라 덜 떨릴 줄 알았는데,
-                      오히려 목소리만 들리니까 더 긴장되네요.
                     </div>
-
-                    {!activeMini ? (
-                      <div className="space-y-2.5 pt-1">
-                        <p className="text-[11px] font-medium text-pink-200/90">
-                          지금 한 마디 건네보세요 — 윤서준의 답장과 숨겨둔
-                          속마음이 바로 열립니다
-                        </p>
-                        <div className="grid gap-2">
-                          {HERO_MINI_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => setSelectedMiniId(opt.id)}
-                              className="group flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl border border-white/[0.12] bg-white/[0.03] px-3.5 py-2.5 text-left text-xs leading-relaxed text-zinc-200 transition hover:border-[#fe8fb5]/45 hover:bg-[#fe8fb5]/[0.07] hover:text-white"
-                            >
-                              <span>“{opt.userText}”</span>
-                              <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] text-zinc-400 group-hover:border-[#fe8fb5]/30 group-hover:text-pink-200">
-                                {opt.label}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="ny-bubble-enter space-y-3">
-                        {/* User bubble */}
-                        <div className="flex justify-end">
-                          <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-white px-3.5 py-2.5 text-xs font-medium leading-relaxed text-zinc-950">
-                            {activeMini.userText}
-                          </div>
-                        </div>
-
-                        {/* AI reply + Inner Thought twist */}
-                        <div className="space-y-2">
-                          <div className="rounded-2xl rounded-tl-sm border border-white/[0.1] bg-zinc-900 px-4 py-3 text-xs leading-relaxed text-zinc-100 sm:text-[13px]">
-                            <p className="mb-1 text-[11px] italic text-zinc-400">
-                              {activeMini.action}
-                            </p>
-                            {activeMini.reply}
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3.5 py-2 text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="shrink-0 text-[11px] font-semibold text-amber-300">
-                                속마음
-                              </span>
-                              <span className="italic text-zinc-100">
-                                “{activeMini.thought}”
-                              </span>
-                            </div>
-                            <span className="rounded-full bg-rose-400/15 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
-                              {activeMini.deltaLabel}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <Link
-                            href="/play?character=seojun_01"
-                            className="ny-primary flex-1 !py-2.5 !text-xs"
-                          >
-                            이 분위기로 윤서준 1화 이어하기
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedMiniId(null)}
-                            className="ny-secondary !px-3.5 !py-2.5 !text-xs"
-                          >
-                            다른 답장 해보기
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                    <span className="shrink-0 rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] text-zinc-300">
+                      1화 미리 체험
+                    </span>
                   </div>
+
+                  <HeroMiniChat />
                 </div>
               </div>
             </div>
           </BlurFade>
+          </div>
         </section>
 
         {/* 2. CAST LINEUP — Distinct Neck-Down Teasers, Moods & Keywords (Zero Face Spoiler!) */}
@@ -379,19 +268,15 @@ export default function LandingPage() {
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <p className="text-xs font-semibold text-[#fe8fb5]">
-                시즌 1 블라인드 출연진
+                시즌 1 출연진
               </p>
               <h2 className="text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl">
-                얼굴은 아직 비밀.
+                얼굴은 아직 비밀이었다.
                 <br />
-                말투만 보고 골라보세요
+                그런데 목소리 하나가 자꾸 마음에 걸렸다.
               </h2>
               <p className="text-sm text-zinc-400">
-                첫 매칭 상대 한 명은 로그인 후 무료로, 다른 상대는 패스로 얼굴이 담긴 정식
-                일러스트가 열려요.
-              </p>
-              <p className="text-xs text-pink-200/80">
-                카드에 마우스를 올리면 단서와 목소리를 만날 수 있어요. 모바일에서는 사진을 눌러 주세요.
+                카드에 마우스를 올리거나 눌러서 단서와 목소리를 만나 보세요.
               </p>
             </div>
             <Link href="/play" className="ny-secondary !px-4 !py-2.5 !text-xs">
@@ -403,7 +288,7 @@ export default function LandingPage() {
             <button type="button" onClick={voice.toggle} aria-pressed={voice.enabled && !voice.needsClick} className="rounded-full border border-white/20 px-3 py-2 text-xs text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-pink-300">
               {voice.needsClick ? "눌러서 목소리 켜기" : voice.enabled ? "목소리 끄기" : "목소리 켜기"}
             </button>
-            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "캐릭터마다 준비된 한마디를 들어보세요")}</span>
+            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "한마디씩 들어 보세요")}</span>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {DATING_CHARACTERS.map((char) => {
@@ -511,7 +396,7 @@ export default function LandingPage() {
                           {meta?.firstLine || char.introQuote}
                         </div>
                         {meta?.thought && (
-                          <div className="flex w-fit max-w-[95%] items-start gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3.5 py-2 text-xs">
+                          <div className="flex w-fit max-w-[95%] items-start gap-2 rounded-xl border border-amber-300/30 bg-black/60 px-3.5 py-2 text-xs">
                             <span className="shrink-0 text-[11px] font-semibold text-amber-300">
                               속마음
                             </span>
@@ -551,9 +436,9 @@ export default function LandingPage() {
               5분이면 빠져드는 이유
             </p>
             <h2 className="text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl">
-              연애 예능 보며 숨 참던 그 장면,
+              연애 예능 보며 숨 참던 그 자리에,
               <br />
-              이번엔 당신이 주인공입니다
+              이번엔 내가 앉아 있었다.
             </h2>
           </div>
 
@@ -586,8 +471,7 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <p className="mt-auto text-xs leading-relaxed text-zinc-400">
-                  매 턴, 겉말 뒤에 숨긴 진짜 마음이 열립니다. 그 간극이 곧
-                  설렘이에요.
+                  매 턴, 겉말 뒤에 숨긴 진짜 마음이 열려요.
                 </p>
               </div>
             </MagicCard>
@@ -623,8 +507,7 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <p className="mt-auto text-xs leading-relaxed text-zinc-400">
-                  회차가 바뀌어도 대화는 초기화되지 않아요. 당신이 흘린 취향이
-                  다음 데이트의 장면이 됩니다.
+                  흘려 말한 취향이 다음 데이트의 장면이 돼요.
                 </p>
               </div>
             </MagicCard>
@@ -657,8 +540,7 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <p className="mt-auto text-xs leading-relaxed text-zinc-400">
-                  흔들리는 라이벌, 6턴을 못 기다리고 먼저 애프터를 거는 히든
-                  엔딩까지. 결말은 총 6가지예요.
+                  결말은 6가지. 라이벌이 먼저 애프터를 걸기도 해요.
                 </p>
               </div>
             </MagicCard>
@@ -684,13 +566,12 @@ export default function LandingPage() {
               대화가 끝나도 남는 것
             </p>
             <h2 className="text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl">
-              당신이 한 말이,
+              그날 나눈 말들이,
               <br />
-              한 권의 로맨스 소설이 됩니다
+              한 권의 소설이 되었다.
             </h2>
             <p className="text-sm text-zinc-400">
-              매 회차가 끝나면 속마음 카드(무료), 3화를 마치면 둘만의 4챕터
-              웹소설(올인원 패스)이 완성돼요.
+              회차마다 속마음 카드(무료), 3화 끝엔 4챕터 웹소설(올인원 패스)이 남아요.
             </p>
           </div>
 
@@ -698,11 +579,6 @@ export default function LandingPage() {
             {/* Left: Realistic 9:16 Result Card Mockup */}
             <div className="lg:col-span-5">
               <div className="relative h-full overflow-hidden rounded-3xl border border-white/[0.12] bg-[#101016] p-5 shadow-2xl sm:p-6">
-                <ShineBorder
-                  borderWidth={1}
-                  duration={15}
-                  shineColor={["#ffaa40", "#fe8fb5", "#9c40ff"]}
-                />
 
                 <div className="relative z-10 flex h-full flex-col justify-between gap-4">
                   <div className="space-y-2.5">
@@ -764,8 +640,7 @@ export default function LandingPage() {
                   </div>
 
                   <p className="text-xs text-zinc-400">
-                    회차가 끝날 때마다 이미지로 저장해 간직하거나, 친구에게
-                    자랑해 보세요.
+                    이미지로 저장해 간직하거나 친구에게 보내 보세요.
                   </p>
                 </div>
               </div>
@@ -876,15 +751,17 @@ export default function LandingPage() {
                     <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
                       출시 예정
                     </span>
-                    가장 설렜던 장면을{" "}
-                    <strong className="text-white">AI 삽화</strong>로 남기는
-                    기능을 준비하고 있어요.
+                    가장 설렌 장면을{" "}
+                    <strong className="text-white">AI 삽화</strong>로 남기는 기능
                   </span>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* 둘만의 공간 — 준비 중 예고 */}
+        <CoupleSpaceSection />
 
         {/* 5. PRICING — Clean 2-Tier Comparison */}
         <section
@@ -894,11 +771,10 @@ export default function LandingPage() {
           <div className="mx-auto mb-12 max-w-2xl space-y-2 text-center">
             <p className="text-xs font-semibold text-[#fe8fb5]">이용 안내</p>
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
-              먼저 설렘을 확인한 뒤, 원할 때만 단 한 번
+              설렘을 확인한 뒤에, 딱 한 번만.
             </h2>
             <p className="text-sm text-zinc-400">
-              복잡한 하트 충전이나 정기 구독 없이, 2화부터 이어가고 싶을 때
-              시즌 1 올인원 패스 하나면 충분합니다.
+              하트 충전도, 정기 구독도 없어요. 2화부터 이어가고 싶을 때만.
             </p>
           </div>
 
@@ -955,12 +831,6 @@ export default function LandingPage() {
 
             {/* SEASON 1 PASS */}
             <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-zinc-950/90 p-7 shadow-[0_24px_70px_-20px_rgba(156,64,255,0.38)] sm:p-8">
-              <BorderBeam
-                size={220}
-                duration={10}
-                colorFrom="#ffaa40"
-                colorTo="#fe8fb5"
-              />
               <ShineBorder
                 borderWidth={1}
                 duration={14}
@@ -974,7 +844,7 @@ export default function LandingPage() {
                       시즌 1 전체 해금
                     </span>
                     <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                      오픈 예정 · 얼리버드 3,900원
+                      시즌 패스 오픈 예정
                     </span>
                   </div>
 
@@ -1013,12 +883,12 @@ export default function LandingPage() {
                       type="button"
                       className="w-full !py-3.5 !text-sm !font-semibold"
                     >
-                      1화 체험 후 2화 이어가기
+                      무료 1화 먼저 체험하기
                     </ShimmerButton>
                   </Link>
+                  <WaitlistLink source="landing" />
                   <p className="text-center text-[11px] leading-relaxed text-zinc-500">
-                    결제 수단은 정식 오픈 시 안내 · 결제일로부터 7일
-                    이내 유료 콘텐츠 미열람 시 전액 환불
+                    아직 결제는 열리지 않았어요. 알림 신청으로 결제되지 않아요.
                   </p>
                 </div>
               </div>
@@ -1069,20 +939,14 @@ export default function LandingPage() {
         {/* 7. CLOSING CTA */}
         <section className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6">
           <div className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-zinc-950/85 px-6 py-12 text-center shadow-2xl sm:px-12">
-            <ShineBorder
-              borderWidth={1}
-              duration={16}
-              shineColor={["#9c40ff", "#fe8fb5", "#ffaa40"]}
-            />
             <div className="relative z-10 mx-auto max-w-lg space-y-5">
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                오늘 가림막 너머에서,
+                오늘, 가림막 너머에서
                 <br />
-                가장 먼저 마음이 기울 사람은 누구일까요?
+                누구에게 먼저 마음이 기울까.
               </h2>
               <p className="text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                지금 블라인드 로비에서 세 사람의 감각 힌트를 확인하고 첫 대화를
-                시작해 보세요.
+                세 사람의 감각 힌트부터 확인해 보세요.
               </p>
               <div className="pt-1">
                 <Link href="/play" className="inline-block">

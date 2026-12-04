@@ -1,5 +1,6 @@
 "use client";
 
+import { toNovelMemory } from "@/lib/dating/memoryText";
 import { useEffect, useRef, useState } from "react";
 import { getEpisodeScenario } from "@/lib/dating/characters";
 import {
@@ -253,13 +254,13 @@ export default function EpisodeChat({
                 </p>
               </div>
 
-              {session.episode > 1 && session.memorySummary && (
+              {session.episode > 1 && toNovelMemory(session.memorySummary) && (
                 <div className="mt-3 rounded-xl border border-[#fe8fb5]/20 bg-[#fe8fb5]/[0.05] px-3 py-2.5">
                   <p className="font-mono text-[10px] font-semibold tracking-wider text-[#fe8fb5]">
-                    CARRIED MEMORY · 이전 화에서 이어진 기억
+                    지난 만남에서 이어진 기억
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
-                    {session.memorySummary}
+                    {toNovelMemory(session.memorySummary)}
                   </p>
                 </div>
               )}

@@ -1,11 +1,11 @@
 "use client";
 
+import { toNovelMemory } from "@/lib/dating/memoryText";
 import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
 import { hasFinishedEpisode1 } from "@/lib/dating/engine";
 import {
   AnimatedGradientText,
-  AnimatedShinyText,
   BlurFade,
   BorderBeam,
   GridPattern,
@@ -45,6 +45,13 @@ function isProgressEnded(prog?: CharacterProgress): boolean {
       prog.isFinalCouple ||
       (prog.finalizedResultCard && !prog.finalizedResultCard.matched),
   );
+}
+
+/** 이름 끝 글자 받침에 따라 조사를 고른다 (기본: 과/와) */
+function withParticle(name: string, batchim = "과", noBatchim = "와"): string {
+  const code = name.charCodeAt(name.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return noBatchim;
+  return code % 28 === 0 ? noBatchim : batchim;
 }
 
 export default function CharacterGallery({
@@ -144,12 +151,6 @@ export default function CharacterGallery({
       {/* Magic UI Hero Banner */}
       <BlurFade>
         <section className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-zinc-950/80 p-7 shadow-2xl backdrop-blur-xl sm:p-10">
-          <BorderBeam
-            size={240}
-            duration={12}
-            colorFrom="#ffaa40"
-            colorTo="#9c40ff"
-          />
           <GridPattern
             width={40}
             height={40}
@@ -165,29 +166,35 @@ export default function CharacterGallery({
 
           <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-3.5 py-1.5 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#fe8fb5]" />
-                <AnimatedShinyText className="font-mono text-[11px] font-medium tracking-[0.14em]">
-                  BLIND-TO-REVEAL · 블라인드 인터랙티브 소개팅
-                </AnimatedShinyText>
-              </div>
+              
 
-              <h1 className="text-3xl font-semibold leading-[1.2] tracking-tight text-white sm:text-5xl">
-                얼굴을 가린 채 오직 대화로 설렘을 확인하고,
+              <h1 className="text-3xl font-semibold leading-[1.25] tracking-tight text-white sm:text-5xl">
+                가림막 너머엔 목소리뿐이었다.
                 <br />
+                그런데도,{" "}
                 <AnimatedGradientText className="font-semibold">
-                  매칭에 성공해야 얼굴이 열린다
+                  심장이 먼저 반응했다.
                 </AnimatedGradientText>
               </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-                실루엣과 3가지 감각 힌트만으로 시작하는 1화 블라인드 소개팅.
-                6턴의 대화 끝{" "}
-                <strong className="font-medium text-zinc-100">
-                  「다음에도 너」
-                </strong>
-                로 마음이 통하면, 로그인 후 첫 매칭 상대 한 명의 얼굴을 무료로 볼 수 있어요.
-                다른 상대의 얼굴과 2·3화 대면 데이트는 시즌 패스로 열려요.
+              <div className="space-y-3">
+                <p className="max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+                  실루엣 하나, 감각 힌트 세 개. 그게 내가 아는 그의 전부였다.
+                  <br />
+                  여섯 번의 대화 끝, 서로{" "}
+                  <strong className="font-medium text-zinc-100">
+                    「다음에도 너」
+                  </strong>
+                  를 고른다면 — 가림막이 걷힌다.
+                </p>
+                <p className="text-base font-medium italic text-pink-200 sm:text-lg">
+                  ……이번엔, 내가 먼저 반칙해도 될까.
+                </p>
+              </div>
+
+              <p className="max-w-xl text-xs leading-relaxed text-zinc-500">
+                로그인 후 첫 매칭 상대 한 명의 얼굴은 무료로 공개돼요. 다른
+                상대의 얼굴과 2·3화 대면 데이트는 시즌 패스로 열려요.
               </p>
             </div>
 
@@ -315,15 +322,11 @@ export default function CharacterGallery({
             <div className="flex items-center gap-2.5 text-zinc-400">
               <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
               <span>
-                세 명 모두{" "}
-                <strong className="font-medium text-zinc-100">
-                  1화 블라인드 대화
-                </strong>
-                를 마치면{" "}
+                세 사람과 1화를 모두 마치면,{" "}
                 <strong className="font-medium text-amber-200">
-                  FINAL CHOICE
+                  2화 상대
                 </strong>
-                에서 2화 상대를 선택할 수 있어요
+                를 고를 수 있어요
               </span>
             </div>
             <span className="rounded-full border border-white/[0.12] bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-medium text-zinc-200">
@@ -342,11 +345,10 @@ export default function CharacterGallery({
                 BLIND ROSTER
               </p>
               <h2 className="mt-0.5 text-base font-semibold tracking-tight text-white">
-                블라인드 로비 · 오늘의 인연
+                오늘, 가림막 너머의 세 사람
               </h2>
               <p className="mt-0.5 text-xs text-zinc-400">
-                매칭 후 애프터 노트에서 「보류하기」를 누르면 다른 사람을 먼저
-                알아본 뒤 다시 돌아올 수 있어요
+                매칭 후 「보류하기」로 다른 사람을 먼저 만나 봐도 돼요
               </p>
             </div>
             {demoMode && (
@@ -360,7 +362,7 @@ export default function CharacterGallery({
             <button type="button" onClick={voice.toggle} aria-pressed={voice.enabled && !voice.needsClick} className="rounded-full border border-white/20 px-3 py-2 text-xs text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-pink-300">
               {voice.needsClick ? "눌러서 목소리 켜기" : voice.enabled ? "목소리 끄기" : "목소리 켜기"}
             </button>
-            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "카드에 마우스를 올리거나 눌러 목소리를 들어보세요")}</span>
+            <span role="status" className="text-xs text-zinc-400">{voice.error || (voice.playingId ? "목소리 재생 중" : "카드를 눌러 목소리를 들어 보세요")}</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             {DATING_CHARACTERS.map((char) => {
@@ -532,19 +534,14 @@ export default function CharacterGallery({
         </section>
       </BlurFade>
 
-      {/* Selected Character Detail & 1~3 Episode Timeline */}
+      {/* 선택한 상대: 프로필 요약 + 1~3화 진행 */}
       <BlurFade delay={180}>
-        <section className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-zinc-950/85 shadow-2xl backdrop-blur-xl">
-          <ShineBorder
-            borderWidth={1}
-            duration={16}
-            shineColor={["#9c40ff", "#fe8fb5", "#ffaa40"]}
-          />
-          <div className="relative z-10 grid gap-6 p-6 sm:p-8 lg:grid-cols-12">
-            {/* Left: Blind Sensory Card OR Unlocked Profile Card */}
-            <div className="space-y-5 lg:col-span-5">
-              <div className="flex items-start gap-4">
-                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/[0.12] bg-zinc-900">
+        <section className="rounded-3xl border border-white/[0.07] bg-zinc-950/60 p-6 sm:p-8">
+          <div className="grid gap-8 lg:grid-cols-12">
+            {/* 왼쪽: 누구인지 · 한 마디 · 기억 · 다음 행동 */}
+            <div className="flex flex-col gap-6 lg:col-span-5">
+              <div className="flex items-center gap-4">
+                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] bg-zinc-900">
                   <img
                     src={
                       isActiveRevealed
@@ -559,122 +556,80 @@ export default function CharacterGallery({
                       isActiveRevealed ? "" : "scale-105 brightness-90"
                     }`}
                   />
-                  {!isActiveRevealed && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                      <span className="font-mono text-[9px] font-semibold tracking-widest text-zinc-200">
-                        BLIND
-                      </span>
-                    </div>
-                  )}
                 </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
                     <h2 className="text-2xl font-semibold tracking-tight text-white">
                       {activeChar.name}
                     </h2>
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                         isActiveRevealed
-                          ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                          : "border-white/[0.12] bg-white/[0.04] text-zinc-400"
+                          ? "bg-emerald-400/10 text-emerald-200"
+                          : "bg-white/[0.06] text-zinc-400"
                       }`}
                     >
-                      {isActiveRevealed ? "REVEALED" : "BLIND"}
+                      {isActiveRevealed ? "얼굴 공개" : "얼굴 비공개"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-zinc-300">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {activeChar.age}세 · {activeChar.job}
-                    {isActiveRevealed ? ` · ${activeChar.mbti}` : ""}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {activeChar.keywords.map((kw) => (
-                      <span
-                        key={kw}
-                        className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-zinc-300"
-                      >
-                        {kw}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </div>
 
-              {/* 3 Sensory Hints Box */}
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-black/45 p-4">
-                <p className="font-mono text-[10px] font-medium tracking-[0.14em] text-zinc-400">
-                  {isActiveRevealed
-                    ? "SENSORY PROFILE · 감각 포인트"
-                    : "BLIND SENSORY HINTS · 얼굴 비공개"}
-                </p>
-                <div className="space-y-2.5 text-xs text-zinc-200">
-                  {activeChar.sensoryHints.map((hint, idx) => (
-                    <div key={hint} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                        0{idx + 1}
-                      </span>
-                      <span className="leading-relaxed">{hint}</span>
-                    </div>
-                  ))}
-                </div>
-                {!isActiveRevealed && (
-                  <p className="border-t border-white/[0.08] pt-2.5 text-[11px] text-zinc-500">
-                    실루엣: {activeChar.silhouetteLabel}
-                  </p>
-                )}
-              </div>
-
-              <blockquote className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent p-4 text-sm italic leading-relaxed text-zinc-200">
+              <p className="text-base italic leading-relaxed text-zinc-200">
                 “{activeChar.introQuote}”
-              </blockquote>
+              </p>
 
-              {activeProgress?.memorySummary && (
-                <div className="rounded-2xl border border-[#fe8fb5]/20 bg-[#fe8fb5]/[0.05] p-4">
-                  <p className="font-mono text-[10px] font-semibold tracking-wider text-[#fe8fb5]">
-                    MEMORY · {activeChar.name}이(가) 기억하고 있는 나
+              {toNovelMemory(activeProgress?.memorySummary) && (
+                <div>
+                  <p className="text-[11px] font-semibold text-[#fe8fb5]">
+                    {activeChar.name}
+                    {withParticle(activeChar.name, "이", "가")} 기억하는 나
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                    {activeProgress.memorySummary}
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    {toNovelMemory(activeProgress?.memorySummary)}
                   </p>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="mt-auto">
                 {isActiveEnded ? (
                   <button
                     type="button"
                     onClick={() => onOpenLastCard(activeChar.id)}
-                    className="ny-secondary flex-1 py-3 text-xs"
+                    className="ny-secondary w-full py-3 text-xs"
                   >
                     {activeProgress?.isFinalCouple
-                      ? "최종 커플 애프터 노트 보기"
-                      : "마지막 애프터 노트 보기 (이번 시즌 종료)"}
+                      ? "커플 애프터 노트 보기"
+                      : "마지막 애프터 노트 보기"}
                   </button>
                 ) : hasOngoingSession ? (
                   <ShimmerButton
                     type="button"
                     disabled={loadingEpisode}
                     onClick={() => onResumeActive(activeChar.id)}
-                    className="flex-1"
+                    className="w-full"
                   >
-                    진행 중인 EP.0{activeProgress.activeSession?.episode} 이어가기
+                    {activeProgress.activeSession?.episode}화 이어서 대화하기
                   </ShimmerButton>
                 ) : waitingForFinalChoice ? (
                   canEnterFinalChoice ? (
                     <ShimmerButton
                       type="button"
                       onClick={onEnterFinalChoice}
-                      className="flex-1"
+                      className="w-full"
                     >
-                      FINAL CHOICE · 2화 상대 선택하기
+                      2화 상대 고르기
                     </ShimmerButton>
                   ) : (
                     <button
                       type="button"
                       onClick={() => onOpenLastCard(activeChar.id)}
-                      className="ny-secondary flex-1 py-3 text-xs"
+                      className="ny-secondary w-full py-3 text-xs"
                     >
-                      1화 대화 완료 · 보류 중 (애프터 노트 보기)
+                      1화 애프터 노트 보기
                     </button>
                   )
                 ) : isChosenActive ? (
@@ -687,44 +642,34 @@ export default function CharacterGallery({
                         activeProgress?.unlockedEpisode || 2,
                       )
                     }
-                    className="flex-1"
+                    className="w-full"
                   >
                     {loadingEpisode
-                      ? "에피소드 준비 중..."
-                      : `EP.0${activeProgress.unlockedEpisode} 대면 데이트 입장`}
+                      ? "준비 중…"
+                      : `${activeProgress.unlockedEpisode}화 만나러 가기`}
                   </ShimmerButton>
                 ) : (
                   <ShimmerButton
                     type="button"
                     disabled={loadingEpisode}
                     onClick={() => onStartEpisode(activeChar.id, 1)}
-                    className="flex-1"
+                    className="w-full"
                   >
                     {loadingEpisode
-                      ? "에피소드 준비 중..."
-                      : `${activeChar.name}과 1화 블라인드 소개팅`}
+                      ? "준비 중…"
+                      : `${activeChar.name}${withParticle(activeChar.name)} 1화 시작하기`}
                   </ShimmerButton>
                 )}
               </div>
             </div>
 
-            {/* Right: 1~3 Episode Roadmap */}
-            <div className="space-y-3.5 lg:col-span-7">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.16em] text-zinc-500">
-                    EPISODE ROADMAP
-                  </p>
-                  <h3 className="mt-0.5 text-sm font-semibold text-white">
-                    에피소드 타임라인 (1화 블라인드 → 2·3화 대면 데이트)
-                  </h3>
-                </div>
-                <span className="text-[11px] text-zinc-500">
-                  4~5턴 호감도 돌파 시 히든 엔딩 발동
-                </span>
-              </div>
-
-              <div className="space-y-3">
+            {/* 오른쪽: 회차 진행 (한 줄씩) */}
+            <div className="flex flex-col lg:col-span-7">
+              <p className="mb-3 text-xs font-semibold text-zinc-400">
+                {activeChar.name}
+                {withParticle(activeChar.name)}의 이야기
+              </p>
+              <ol className="flex flex-1 flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07]">
                 {activeChar.episodes.map((ep) => {
                   const unlocked =
                     ep.episode === 1
@@ -743,116 +688,73 @@ export default function CharacterGallery({
                   const isOngoingThis =
                     hasOngoingSession &&
                     activeProgress?.activeSession?.episode === ep.episode;
+                  const playable =
+                    unlocked && !completed && !isActiveEnded && !blindBlocked;
 
                   return (
-                    <div
+                    <li
                       key={ep.episode}
-                      className={`rounded-2xl border p-4 transition ${
-                        unlocked
-                          ? "border-white/[0.1] bg-white/[0.025] hover:border-white/[0.18]"
-                          : "border-white/[0.05] bg-black/30 opacity-55"
+                      className={`flex flex-1 items-center gap-4 px-4 py-4 sm:px-5 ${
+                        unlocked ? "" : "opacity-50"
                       }`}
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-md border border-white/[0.12] bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
-                              EP.0{ep.episode}
-                            </span>
-                            <span
-                              className={`rounded-md border px-2 py-0.5 text-[10px] font-medium ${
-                                ep.episode === 1
-                                  ? "border-white/10 bg-black/40 text-zinc-300"
-                                  : "border-[#fe8fb5]/30 bg-[#fe8fb5]/10 text-pink-200"
-                              }`}
-                            >
-                              {ep.stageTag}
-                            </span>
-                            <span className="text-xs text-zinc-500">
-                              {ep.timeAndWeather}
-                            </span>
-                            {completed && (
-                              <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-                                완료됨
-                              </span>
-                            )}
-                            {!unlocked && (
-                              <span className="text-[11px] text-zinc-500">
-                                {ep.episode === 2
-                                  ? "잠금 · 3명 1화 완료 후 최종 선택 시 해금"
-                                  : "잠금 · 2화 완료 시 해금"}
-                              </span>
-                            )}
-                          </div>
-                          <h4 className="text-base font-semibold tracking-tight text-white">
-                            {ep.title}
-                          </h4>
-                          <p className="text-xs text-zinc-400">{ep.subtitle}</p>
-                          <ul className="mt-2 space-y-1 text-[11px] text-zinc-500">
-                            {ep.missions.map((m) => (
-                              <li key={m} className="flex items-start gap-2">
-                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zinc-500" />
-                                <span>{m}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="flex shrink-0 flex-col items-end gap-2">
-                          <span className="rounded-lg border border-white/[0.08] bg-black/50 px-2.5 py-1 font-mono text-[10px] text-zinc-400">
-                            {ep.episode === 1
-                              ? `UNLOCK ${ep.passScore}+`
-                              : ep.episode === 3
-                                ? `COUPLE ${ep.passScore}+`
-                                : `NEXT ${ep.passScore}+`}
-                          </span>
-                          {unlocked &&
-                            !completed &&
-                            !isActiveEnded &&
-                            !blindBlocked && (
-                              <button
-                                type="button"
-                                disabled={loadingEpisode}
-                                onClick={() =>
-                                  isOngoingThis
-                                    ? onResumeActive(activeChar.id)
-                                    : onStartEpisode(activeChar.id, ep.episode)
-                                }
-                                className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
-                                  isOngoingThis
-                                    ? "bg-white text-zinc-950 hover:bg-zinc-200"
-                                    : isActiveOnHold
-                                      ? "border border-amber-300/40 bg-amber-400/15 text-amber-100 hover:bg-amber-400/25"
-                                      : "border border-white/15 bg-white/[0.06] text-white hover:border-white/30 hover:bg-white/[0.12]"
-                                }`}
-                              >
-                                {isOngoingThis
-                                  ? "대화 이어하기"
-                                  : isActiveOnHold
-                                    ? "보류 풀고 입장"
-                                    : ep.episode === 1
-                                      ? "블라인드 입장"
-                                      : "대면 데이트 입장"}
-                              </button>
-                            )}
-                          {completed && (
-                            <span className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
-                              대화 완료
-                            </span>
-                          )}
-                          {(isActiveEnded || blindBlocked) &&
-                            !completed &&
-                            unlocked && (
-                              <span className="rounded-xl border border-white/[0.08] bg-black/40 px-3 py-1.5 text-[11px] text-zinc-500">
-                                인연 종료
-                              </span>
-                            )}
-                        </div>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                          completed
+                            ? "bg-emerald-400/15 text-emerald-300"
+                            : playable
+                              ? "bg-[#fe8fb5]/20 text-pink-100"
+                              : "bg-white/[0.05] text-zinc-500"
+                        }`}
+                      >
+                        {completed ? "✓" : ep.episode}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] text-zinc-500">
+                          {ep.episode}화 · {ep.stageTag}
+                        </p>
+                        <p className="truncate text-sm font-medium text-white">
+                          {ep.title}
+                        </p>
                       </div>
-                    </div>
+                      <div className="shrink-0 text-right text-[11px]">
+                        {playable ? (
+                          <button
+                            type="button"
+                            disabled={loadingEpisode}
+                            onClick={() =>
+                              isOngoingThis
+                                ? onResumeActive(activeChar.id)
+                                : onStartEpisode(activeChar.id, ep.episode)
+                            }
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                              isOngoingThis
+                                ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                                : isActiveOnHold
+                                  ? "border border-amber-300/40 bg-amber-400/15 text-amber-100 hover:bg-amber-400/25"
+                                  : "border border-white/15 text-white hover:bg-white/[0.08]"
+                            }`}
+                          >
+                            {isOngoingThis
+                              ? "이어하기"
+                              : isActiveOnHold
+                                ? "보류 풀고 입장"
+                                : "입장"}
+                          </button>
+                        ) : completed ? (
+                          <span className="text-emerald-300">완료</span>
+                        ) : !unlocked ? (
+                          <span className="text-zinc-500">
+                            {ep.episode === 2 ? "최종 선택 후" : "2화 후"}
+                          </span>
+                        ) : (
+                          <span className="text-zinc-500">인연 종료</span>
+                        )}
+                      </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ol>
             </div>
           </div>
         </section>
