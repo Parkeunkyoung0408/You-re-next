@@ -1520,6 +1520,8 @@ export default function DatingApp() {
 
       {passModal && (
         <SeasonPassModal
+          characterId={passModal.blocked?.characterId ?? store.selectedCharacterId}
+          episode={passModal.blocked?.episode}
           characterName={
             passModal.blocked
               ? getCharacterById(passModal.blocked.characterId)?.name

@@ -11,6 +11,7 @@ export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim
 type Params = Record<string, string | number | boolean | undefined | object[]>;
 
 export type AnalyticsEvent =
+  | "waitlist_channel_click"
   | "episode_start"
   | "episode_end"
   | "face_reveal"

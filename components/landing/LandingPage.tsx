@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import WaitlistLink from "@/components/waitlist/WaitlistLink";
 import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
 import {
@@ -974,7 +975,7 @@ export default function LandingPage() {
                       시즌 1 전체 해금
                     </span>
                     <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                      오픈 예정 · 얼리버드 3,900원
+                      시즌 패스 오픈 예정
                     </span>
                   </div>
 
@@ -1013,12 +1014,12 @@ export default function LandingPage() {
                       type="button"
                       className="w-full !py-3.5 !text-sm !font-semibold"
                     >
-                      1화 체험 후 2화 이어가기
+                      무료 1화 먼저 체험하기
                     </ShimmerButton>
                   </Link>
+                  <WaitlistLink source="landing" />
                   <p className="text-center text-[11px] leading-relaxed text-zinc-500">
-                    결제 수단은 정식 오픈 시 안내 · 결제일로부터 7일
-                    이내 유료 콘텐츠 미열람 시 전액 환불
+                    아직 결제는 열리지 않았어요. 채널 추가로 결제되지 않아요.
                   </p>
                 </div>
               </div>
