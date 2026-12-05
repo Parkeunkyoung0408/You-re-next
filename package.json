@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/studio.test.cjs tests/dating.test.cjs tests/supabase.test.cjs tests/waitlist.test.cjs"
+    "test": "node --test tests/studio.test.cjs tests/dating.test.cjs tests/supabase.test.cjs tests/waitlist.test.cjs tests/analytics.test.cjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

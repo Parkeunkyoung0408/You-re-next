@@ -1,6 +1,6 @@
 "use client";
 
-import { track } from "./analytics";
+import { track, recordCompletedLogin } from "./analytics";
 
 /**
  * Supabase 이메일 링크(매직 링크) 로그인 — SDK 없이 Auth REST API만 사용한다.
@@ -150,28 +150,21 @@ export async function completeLoginFromUrl(): Promise<void> {
     throw new Error("로그인 정보를 찾지 못했어요. 로그인 버튼을 다시 눌러 주세요.");
   }
 
-  const email = await fetchEmail(accessToken);
+  const cfg = getPublicConfig();
+  if (!cfg) throw new Error("로그인 설정을 확인해 주세요.");
+  const response = await fetch(`${cfg.url}/auth/v1/user`, {
+    headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) throw new Error("로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  const user = await response.json() as { email?: string; app_metadata?: { provider?: string } };
   writeSession({
     accessToken,
     refreshToken,
     expiresAt: Math.floor(Date.now() / 1000) + expiresIn,
-    email: email ?? undefined,
+    email: user.email,
   });
-}
-
-async function fetchEmail(accessToken: string): Promise<string | null> {
-  const cfg = getPublicConfig();
-  if (!cfg) return null;
-  try {
-    const res = await fetch(`${cfg.url}/auth/v1/user`, {
-      headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${accessToken}` },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { email?: string };
-    return data.email ?? null;
-  } catch {
-    return null;
-  }
+  const provider = user.app_metadata?.provider;
+  recordCompletedLogin(provider === "kakao" || provider === "email" ? provider : "unknown");
 }
 
 /**

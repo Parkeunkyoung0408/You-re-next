@@ -7,6 +7,7 @@ import { CoupleSpaceSection } from "@/components/landing/CoupleSpaceTeaser";
 import WaitlistLink from "@/components/waitlist/WaitlistLink";
 import { useCharacterVoice } from "@/components/dating/useCharacterVoice";
 import { DATING_CHARACTERS } from "@/lib/dating/characters";
+import { track } from "@/lib/analytics";
 import {
   AnimatedGradientText,
   BlurFade,
@@ -104,7 +105,17 @@ export default function LandingPage() {
 
 
   return (
-    <div className="ny-app relative min-h-screen overflow-x-clip text-zinc-100">
+    <div className="ny-app relative min-h-screen overflow-x-clip text-zinc-100" onClickCapture={(event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      const url = new URL(link.href, window.location.origin);
+      if (url.origin !== window.location.origin || url.pathname !== "/play") return;
+      const source = link.closest("section")?.id || (link.closest("header") ? "header" : link.closest("footer") ? "footer" : "landing");
+      const characterId = url.searchParams.get("character") || undefined;
+      track("trial_click", { cta_location: source, character_id: characterId });
+      if (characterId) track("character_select", { cta_location: "landing", character_id: characterId });
+    }}>
       {/* Subtle romantic ambient glow */}
       <div
         aria-hidden="true"
@@ -161,7 +172,7 @@ export default function LandingPage() {
 
       <main className="relative z-10">
         {/* 1. HERO — Mobile-First Emotional Copy + Live 1-Turn Mini Blind Date */}
-        <section className="relative isolate overflow-hidden">
+        <section id="hero" className="relative isolate overflow-hidden">
           <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-14">
           <BlurFade>
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -430,7 +441,7 @@ export default function LandingPage() {
         </section>
 
         {/* 3. SIGNATURE DOPAMINE MOMENTS — Why It Feels Like a Dating Reality Show */}
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <section id="experience" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="mb-10 max-w-2xl space-y-2">
             <p className="text-xs font-semibold text-amber-300">
               5분이면 빠져드는 이유
@@ -937,7 +948,7 @@ export default function LandingPage() {
         </section>
 
         {/* 7. CLOSING CTA */}
-        <section className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6">
+        <section id="final-cta" className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6">
           <div className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-zinc-950/85 px-6 py-12 text-center shadow-2xl sm:px-12">
             <div className="relative z-10 mx-auto max-w-lg space-y-5">
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">

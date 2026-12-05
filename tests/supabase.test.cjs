@@ -64,7 +64,7 @@ test("magic link and refresh use publishable key; user lookup keeps its JWT", as
   const storage = new Map();
   const api = load("lib/authClient.ts", {
     require: (name) => {
-      if (name === "./analytics") return { track: () => {} };
+      if (name === "./analytics") return { track: () => {}, recordCompletedLogin: () => {} };
       throw new Error(`unexpected require: ${name}`);
     },
     window: {

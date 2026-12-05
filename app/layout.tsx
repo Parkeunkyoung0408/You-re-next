@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
@@ -20,7 +20,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#09090B] text-zinc-100 antialiased selection:bg-fuchsia-500/25 selection:text-fuchsia-100">
         {children}
       </body>
-      {GA_MEASUREMENT_ID && <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />}
+      {GA_MEASUREMENT_ID && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && <Analytics />}
     </html>
   );
 }

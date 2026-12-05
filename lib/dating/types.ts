@@ -68,6 +68,7 @@ export const DatingHistoryItemSchema = z.object({
 export type DatingHistoryItem = z.infer<typeof DatingHistoryItemSchema>;
 
 export const DatingSessionSchema = z.object({
+  analyticsRunId: z.string().max(64).optional(),
   characterId: z.string().min(1).max(64),
   episode: EpisodeNumberSchema,
   turn: z.number().int().min(0).max(MAX_TURNS_PER_EPISODE),

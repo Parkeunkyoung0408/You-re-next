@@ -43,7 +43,7 @@ import ResultArchive from "./ResultArchive";
 import SeasonPassModal from "./SeasonPassModal";
 import { ensureFreshSession, signInWithKakao, signOut } from "@/lib/authClient";
 import { fetchPassStatus, isPaywallResponse } from "@/lib/passClient";
-import { track } from "@/lib/analytics";
+import { track, trackMilestone } from "@/lib/analytics";
 import PassActivatedSheet from "./PassActivatedSheet";
 
 import { visibleDatingStore, type RevealAccess } from "@/lib/dating/revealAccess";
@@ -329,7 +329,7 @@ export default function DatingApp() {
 
   /** 회차 결과 (엔딩 분포·완주율·매칭률) */
   function trackEpisodeEnd(card: ResultCard) {
-    track("episode_end", {
+    trackMilestone("episode_end", store.progressByCharacter[card.characterId]?.activeSession?.analyticsRunId, {
       character_id: card.characterId,
       episode: card.episode,
       ending_type: card.endingType ?? "UNKNOWN",
@@ -454,6 +454,7 @@ export default function DatingApp() {
       memorySummary: carriedMemory,
       isCharacterRevealed: episode > 1 ? true : progress.isRevealed,
     });
+    session.analyticsRunId = crypto.randomUUID();
 
     const scenario = getEpisodeScenario(character, episode);
     setMoodSignal(computeMoodSignal(session.affinity, scenario.passScore, 0));
@@ -477,6 +478,7 @@ export default function DatingApp() {
     }));
 
     track("episode_start", {
+      episode_run_id: session.analyticsRunId,
       character_id: character.id,
       episode,
       demo_mode: store.demoMode,
@@ -884,6 +886,9 @@ export default function DatingApp() {
       }
 
       const payload = data as DatingChatResponse;
+      if (activeSession.turn === 0) {
+        trackMilestone("first_message", activeSession.analyticsRunId, { character_id: charId, episode: activeSession.episode, demo_mode: store.demoMode });
+      }
       setMoodSignal(payload.moodSignal);
       setSuggestedReplies(payload.suggestedReplies ?? []);
 
@@ -1369,9 +1374,10 @@ export default function DatingApp() {
             canEnterFinalChoice={canEnterFinalChoice}
             ep1CompletedCount={ep1CompletedCount}
             seasonFinalResult={seasonFinalResult}
-            onSelectCharacter={(id) =>
-              setStore((prev) => ({ ...prev, selectedCharacterId: id }))
-            }
+            onSelectCharacter={(id) => {
+              track("character_select", { character_id: id, cta_location: "lobby" });
+              setStore((prev) => ({ ...prev, selectedCharacterId: id }));
+            }}
             onStartEpisode={(id, ep) => void startEpisode(id, ep)}
             onResumeActive={handleResumeActive}
             onOpenLastCard={handleOpenLastCard}
