@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-white">
             개인정보처리방침
           </h1>
-          <p className="text-xs text-zinc-500">시행일: 2026년 12월 4일</p>
+          <p className="text-xs text-zinc-500">시행일: 2026년 12월 7일</p>
         </div>
 
         <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">
@@ -80,9 +80,9 @@ export default function PrivacyPage() {
         </section>
 
         <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">
-          <h2 className="text-base font-semibold text-white">카카오톡 채널 오픈 소식 (선택)</h2>
-          <p className="text-zinc-400">오픈 소식 버튼은 카카오톡 채널로 연결됩니다. 이를 위해 사이트에서 추가 로그인이나 신청 정보 입력을 요구하지 않으며, 채널 친구 여부를 조회하거나 회원별 알림 신청 기록을 새로 저장하지 않습니다. 버튼 클릭 통계는 서비스 이용 통계에 포함될 수 있습니다.</p>
-          <p className="text-zinc-400">채널 추가는 선택이며, 추가하지 않아도 무료 체험을 이용할 수 있습니다. 채널 추가 및 메시지 수신은 카카오 서비스에서 관리되며, 채널을 차단하면 채널 메시지 수신을 중단할 수 있습니다.</p>
+          <h2 className="text-base font-semibold text-white">이메일 오픈 알림 신청 (선택)</h2>
+          <p className="text-zinc-400">선택한 기능의 오픈 알림을 보내기 위해 이메일 주소, 신청 대상(시즌 패스 또는 둘만의 공간), 신청 화면·캐릭터·회차, 동의 버전과 신청 시각을 저장합니다. 로그인은 필요하지 않으며, 이메일 주소는 Google Analytics로 전송하지 않습니다.</p>
+          <p className="text-zinc-400">알림 발송 완료 또는 신청 후 180일 중 먼저 도래하는 시점에 신청 정보를 삭제합니다. 신청은 선택이며 동의하지 않아도 무료 체험을 이용할 수 있습니다. 신청 취소 및 삭제는 hobuin07@gmail.com으로 요청할 수 있습니다. 신청 정보는 Supabase에 저장하며, 별도의 상시 뉴스레터 구독에는 사용하지 않습니다.</p>
         </section>
 
         <section className="space-y-2.5 text-sm leading-relaxed text-zinc-300">
