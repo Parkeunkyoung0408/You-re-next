@@ -35,21 +35,42 @@ declare global {
 }
 
 export function track(event: AnalyticsEvent, params: Params = {}): void {
-  if (!GA_MEASUREMENT_ID || typeof window === "undefined" || isAnalyticsExcluded()) return;
+  dispatchEvent({ event, params });
+}
+
+type PendingEvent = {
+  event: AnalyticsEvent;
+  params: Params;
+  onDispatch?: () => void;
+  onDrop?: () => void;
+};
+
+function dispatchEvent(entry: PendingEvent): void {
+  if (!GA_MEASUREMENT_ID || typeof window === "undefined" || isAnalyticsExcluded()) {
+    entry.onDrop?.();
+    return;
+  }
   try {
     if (!initialized) {
-      pending.push([event, params]);
+      pending.push(entry);
       return;
     }
-    window.gtag?.("event", event, params);
+    if (typeof window.gtag !== "function") {
+      entry.onDrop?.();
+      return;
+    }
+    window.gtag("event", entry.event, entry.params);
+    // This acknowledges the local tag queue, not GA's network receipt.
+    entry.onDispatch?.();
   } catch {
+    entry.onDrop?.();
     /* 분석 실패가 서비스 동작을 막으면 안 된다 */
   }
 }
 
 const TEST_KEY = "ny-analytics-test";
 const LOGIN_KEY = "ny-analytics-login";
-const pending: [AnalyticsEvent, Params][] = [];
+const pending: PendingEvent[] = [];
 let initialized = false;
 const milestones = new Set<string>();
 
@@ -60,10 +81,16 @@ export function trackMilestone(event: "first_message" | "episode_end", runId: st
   if (milestones.has(key)) return;
   try {
     if (window.sessionStorage.getItem(key)) return;
-    window.sessionStorage.setItem(key, "1");
   } catch { /* The in-memory guard still prevents repeat events in this page. */ }
   milestones.add(key);
-  track(event, { ...params, episode_run_id: runId });
+  dispatchEvent({
+    event,
+    params: { ...params, episode_run_id: runId },
+    onDispatch: () => {
+      try { window.sessionStorage.setItem(key, "1"); } catch { /* Keep the in-memory guard. */ }
+    },
+    onDrop: () => { milestones.delete(key); },
+  });
 }
 
 /** Exclude the whole test browser session, including automatic page views. */
@@ -100,7 +127,7 @@ export function initializeAnalytics(): boolean {
   window.gtag("js", new Date());
   window.gtag("config", GA_MEASUREMENT_ID);
   initialized = true;
-  for (const [event, params] of pending.splice(0)) track(event, params);
+  for (const entry of pending.splice(0)) dispatchEvent(entry);
   try {
     const saved = window.sessionStorage.getItem(LOGIN_KEY);
     window.sessionStorage.removeItem(LOGIN_KEY);

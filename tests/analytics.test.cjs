@@ -64,3 +64,35 @@ test('rewinds and reloads do not inflate first-message and completion counts; re
   reload.api.trackMilestone('first_message', 'run-2', { episode: 1 });
   assert.equal(reload.events().filter(event => event[1] === 'first_message').length, 1);
 });
+
+test('a milestone queued before initialization is not marked delivered until dispatch', () => {
+  const test = setup();
+  test.api.trackMilestone('first_message', 'early-run', { episode: 1 });
+  test.api.trackMilestone('first_message', 'early-run', { episode: 1 });
+  assert.equal(test.storage.has('ny-ga-first_message-early-run'), false);
+  test.api.initializeAnalytics();
+  assert.equal(test.events().filter(event => event[1] === 'first_message').length, 1);
+  assert.equal(test.storage.get('ny-ga-first_message-early-run'), '1');
+});
+
+test('failed dispatch does not permanently suppress a milestone retry', () => {
+  for (const event of ['first_message', 'episode_end']) {
+    const test = setup();
+    test.api.initializeAnalytics();
+    const dispatch = test.window.gtag;
+    test.window.gtag = () => { throw new Error('tag unavailable'); };
+    test.api.trackMilestone(event, 'retry-run', { episode: 1 });
+    assert.equal(test.storage.has(`ny-ga-${event}-retry-run`), false);
+    test.window.gtag = dispatch;
+    test.api.trackMilestone(event, 'retry-run', { episode: 1 });
+    test.api.trackMilestone(event, 'retry-run', { episode: 1 });
+    assert.equal(test.events().filter(row => row[1] === event).length, 1);
+  }
+});
+
+test('excluded QA milestones do not create sent markers', () => {
+  const test = setup('https://you-re-next.vercel.app/?analytics_test=1');
+  test.api.trackMilestone('first_message', 'qa-run', { episode: 1 });
+  assert.equal(test.storage.has('ny-ga-first_message-qa-run'), false);
+  assert.deepEqual(test.events(), []);
+});
