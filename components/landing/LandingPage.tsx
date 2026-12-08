@@ -163,9 +163,9 @@ export default function LandingPage() {
 
           <Link
             href="/play"
-            className="ny-primary !rounded-xl !px-4 !py-2 !text-xs"
+            className="ny-primary min-h-11 !rounded-xl !px-4 !py-2 !text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-300"
           >
-            지금 시작하기
+            무료 대화 시작
           </Link>
         </div>
       </header>
@@ -177,8 +177,9 @@ export default function LandingPage() {
           <BlurFade>
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
               {/* Left: Focused Editorial Copy (Compact on mobile so preview sits high) */}
-              <div className="space-y-6 lg:col-span-6">
-                <div className="space-y-5">
+              <div className="space-y-5 lg:col-span-6">
+                <div className="space-y-4">
+                  <p className="text-sm font-semibold text-pink-200">내 말에 답하는 AI 캐릭터와의 로맨스</p>
                   <h1 className="text-3xl font-semibold leading-[1.25] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.6)] sm:text-5xl">
                     얼굴도 모르는데,
                     <br />
@@ -186,12 +187,9 @@ export default function LandingPage() {
                     <AnimatedGradientText>다음 말이 기다려졌다.</AnimatedGradientText>
                   </h1>
                   <p className="max-w-lg text-sm leading-relaxed text-zinc-300 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:text-base">
-                    서로 『다음은 너』를 선택한 순간,
+                    마음에 드는 상대를 고르고, 직접 말을 걸어보세요.
                     <br />
-                    그의 얼굴이 드러났다.
-                  </p>
-                  <p className="text-base font-medium italic text-pink-200 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:text-lg">
-                    ……얼굴까지 이러면 반칙이잖아.
+                    내가 건넨 한마디에, 그의 답장과 속마음이 달라져요.
                   </p>
                 </div>
 
@@ -200,13 +198,13 @@ export default function LandingPage() {
                     href="/play"
                     className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#fe8fb5] to-[#b07cff] px-8 py-4 text-base font-bold text-[#1a0b14] shadow-[0_10px_36px_-8px_rgba(254,143,181,0.65)] ring-1 ring-white/30 transition hover:-translate-y-0.5 hover:shadow-[0_14px_44px_-8px_rgba(254,143,181,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto"
                   >
-                    블라인드 소개팅 시작하기
+                    무료로 대화 시작하기
                     <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
                       →
                     </span>
                   </Link>
-                  <p className="text-xs text-zinc-500">
-                    로그인 없이, 1화는 무료예요.
+                  <p className="text-sm font-medium text-zinc-200">
+                    로그인·결제 없이 세 명 모두 1화 무료
                   </p>
                 </div>
               </div>
@@ -259,7 +257,7 @@ export default function LandingPage() {
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] text-zinc-300">
-                      1화 미리 체험
+                      대화 예시
                     </span>
                   </div>
 
