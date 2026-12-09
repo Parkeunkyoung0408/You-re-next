@@ -72,6 +72,7 @@ const TEST_KEY = "ny-analytics-test";
 const LOGIN_KEY = "ny-analytics-login";
 const pending: PendingEvent[] = [];
 let initialized = false;
+let excludedInMemory = false;
 const milestones = new Set<string>();
 
 /** A replay has a new run ID; rewinds/retries within the same run count once. */
@@ -101,13 +102,15 @@ export function isAnalyticsExcluded(): boolean {
   const query = new URLSearchParams(search);
   const test = query.get("analytics_test") === "1" ||
     query.get("utm_source") === "qa" || query.get("utm_medium") === "verification";
+  if (test) excludedInMemory = true;
   try {
     if (test) window.sessionStorage.setItem(TEST_KEY, "1");
-    return test || window.sessionStorage.getItem(TEST_KEY) === "1";
+    if (window.sessionStorage.getItem(TEST_KEY) === "1") excludedInMemory = true;
   } catch {
-    // With unavailable storage, do not risk attributing a QA continuation to real users.
-    return true;
+    // Storage failure alone does not make a visitor QA traffic.
+    // Keep known QA excluded across client-side navigation without storage.
   }
+  return excludedInMemory;
 }
 
 /** Persist only non-identifying login metadata; consume after the full-page redirect. */
