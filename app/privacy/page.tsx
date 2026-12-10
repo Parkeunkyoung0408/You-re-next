@@ -94,6 +94,7 @@ export default function PrivacyPage() {
             <li>인증·데이터베이스·이미지 보관: Supabase</li>
             <li>결제 대행: 카카오페이</li>
             <li>이용 통계 분석: Google Analytics (Google LLC)</li>
+            <li>방문자·페이지 조회 통계: Vercel Web Analytics (Vercel Inc.)</li>
           </ul>
           <p className="text-zinc-500">
             Gemini API와 Google Analytics는 Google의 해외 서버에서 처리될 수

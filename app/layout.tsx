@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Analytics from "@/components/Analytics";
+import VercelAnalytics from "@/components/VercelAnalytics";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
@@ -19,6 +20,7 @@ export default function RootLayout({
     <html lang="ko" className="dark">
       <body className="min-h-screen bg-[#09090B] text-zinc-100 antialiased selection:bg-fuchsia-500/25 selection:text-fuchsia-100">
         {children}
+        {process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && <VercelAnalytics />}
       </body>
       {GA_MEASUREMENT_ID && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview" && <Analytics />}
     </html>
